@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diego Evans · Data Science &amp; Data Engineering</title>
+<meta name="description" content="Diego Evans Pérez Paz — Data Scientist e ingeniero de datos. Construyo el dato, lo modelo y hago ciencia con él: pronóstico calibrado, planificación de capacidad y sistemas RAG medibles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090a;
+  --ink:#f3f1f2;
+  --muted:rgba(243,241,242,.62);
+  --faint:rgba(243,241,242,.38);
+  --line:rgba(243,241,242,.13);
+  --line-strong:rgba(243,241,242,.26);
+  --accent:#e99abd;
+  --panel:rgba(243,241,242,.035);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gutter:clamp(16px,5vw,72px);
+  --maxw:1240px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+::selection{background:var(--accent);color:#09090a}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#09090a;padding:10px 16px;z-index:100;font-weight:600}
+.skip:focus{left:var(--gutter);top:12px}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter)}
+
+.lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.lab-accent{color:var(--accent)}
+
+/* ---------- nav ---------- */
+header.nav{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(9,9,10,.72);
+  border-bottom:1px solid transparent;transition:border-color .3s var(--ease);
+}
+header.nav.stuck{border-bottom-color:var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .glyph{
+  width:26px;height:26px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,var(--accent),rgba(233,154,189,.12) 68%);
+  box-shadow:0 0 0 1px var(--line-strong);
+}
+.brand b{font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-top:1px}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links a{font-size:13px;color:var(--muted);transition:color .2s;display:flex;align-items:baseline;gap:5px}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a i{font-family:var(--mono);font-size:9px;font-style:normal;color:var(--faint)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.lang button{
+  background:none;border:0;color:var(--faint);cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  padding:5px 11px;transition:.2s var(--ease);
+}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#09090a;font-weight:500}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]:hover{color:#09090a}
+@media(max-width:760px){.nav-links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(48px,7vw,96px) 0 clamp(56px,7vw,104px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+@media(max-width:940px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+
+.status{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 11px;
+}
+.status .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 3px rgba(233,154,189,.16)}
+@media(prefers-reduced-motion:no-preference){.status .dot{animation:pulse 2.6s var(--ease) infinite}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(233,154,189,.16)}50%{box-shadow:0 0 0 6px rgba(233,154,189,0)}}
+
+.role{margin:26px 0 10px;font-size:14px;color:var(--muted)}
+.role span.mono{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.06em}
+h1.name{margin:0;font-size:clamp(50px,9.5vw,104px);line-height:.92;font-weight:800;letter-spacing:-.045em}
+h1.name em{font-style:normal;color:var(--accent)}
+.tagline{margin:clamp(22px,3vw,34px) 0 0;font-size:clamp(23px,3vw,33px);line-height:1.18;font-weight:600;letter-spacing:-.02em;max-width:17ch}
+.lede{margin:18px 0 0;color:var(--muted);font-size:15.5px;max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(26px,3.5vw,38px)}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;border-radius:999px;
+  padding:12px 22px;font-size:14px;font-weight:500;cursor:pointer;
+  transition:.25s var(--ease);border:1px solid var(--line-strong);background:none;color:var(--ink);
+  font-family:inherit;
+}
+.btn.primary{background:var(--ink);color:#09090a;border-color:var(--ink);font-weight:600}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.btn.ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
+.btn i{font-style:normal;font-family:var(--mono);font-size:12px}
+
+.canvas-card{
+  position:relative;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(170deg,rgba(243,241,242,.045),rgba(243,241,242,.012));
+  padding:14px;aspect-ratio:1/.92;display:flex;flex-direction:column;min-height:300px;margin:0;
+}
+.canvas-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.canvas-wrap{flex:1;position:relative;min-height:0}
+#cloud{position:absolute;inset:0;width:100%;height:100%}
+.canvas-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:8px}
+.cv-btn{
+  background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 12px;border-radius:999px;transition:.2s;
+}
+.cv-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+
+.hero-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  margin-top:clamp(40px,6vw,72px);padding-top:20px;border-top:1px solid var(--line);
+}
+
+/* ---------- section frame ---------- */
+section{scroll-margin-top:78px}
+.sec-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  padding-top:clamp(56px,8vw,104px);padding-bottom:clamp(26px,3.5vw,44px);
+  border-top:1px solid var(--line);
+}
+h2{margin:0;font-size:clamp(30px,4.6vw,50px);line-height:1.04;font-weight:700;letter-spacing:-.035em}
+h2 em{font-style:normal;color:var(--faint);margin-left:.4em}
+.sec-note{color:var(--muted);font-size:14px;max-width:38ch}
+
+/* ---------- work ---------- */
+.work-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.proj{
+  display:grid;grid-template-columns:62px minmax(0,1.15fr) minmax(0,1fr);
+  gap:clamp(16px,3vw,44px);align-items:start;
+  padding:clamp(26px,3.6vw,40px) 0;border-bottom:1px solid var(--line);
+  transition:background .3s var(--ease);
+}
+.proj:hover{background:var(--panel)}
+@media(max-width:860px){.proj{grid-template-columns:1fr;gap:14px}}
+.proj-num{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.1em;padding-top:6px}
+.proj h3{margin:0 0 4px;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.proj h3 a{border-bottom:1px solid transparent;transition:border-color .2s}
+.proj h3 a:hover{border-bottom-color:var(--accent)}
+.proj h3 .arrow{font-family:var(--mono);font-size:14px;color:var(--accent)}
+.proj .yr{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em;font-weight:400}
+.proj .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.proj p{margin:0;color:var(--muted);font-size:15px}
+.metric{margin-top:14px;display:flex;flex-direction:column;border-left:2px solid var(--accent);padding-left:12px}
+.metric b{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.metric span{font-size:12.5px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.tag.private{border-color:rgba(233,154,189,.4);color:var(--accent)}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr}}
+.about-lede{font-size:clamp(19px,2.2vw,24px);line-height:1.38;font-weight:500;letter-spacing:-.015em;margin:0}
+.about-sub{color:var(--muted);font-size:15px;margin:18px 0 0}
+.principles{display:flex;flex-direction:column}
+.pr{padding:22px 0;border-top:1px solid var(--line)}
+.pr:first-child{border-top:0;padding-top:0}
+.pr .n{font-family:var(--mono);font-size:10.5px;color:var(--accent);letter-spacing:.1em}
+.pr h4{margin:7px 0;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.pr p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* ---------- experience ---------- */
+.tl{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(14px,3vw,44px);padding:26px 0;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:10px}}
+.row .when{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.06em;padding-top:4px}
+.row h4{margin:0 0 3px;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.row .org{color:var(--accent);font-size:13.5px;margin:0 0 9px}
+.row p{margin:0;color:var(--muted);font-size:14.5px}
+.todo{border:1px dashed rgba(233,154,189,.45);border-radius:8px;padding:12px 14px;color:var(--accent);font-size:13.5px;background:rgba(233,154,189,.05)}
+.todo b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px;opacity:.85}
+
+.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:clamp(30px,4vw,48px)}
+.st{background:var(--bg);padding:22px}
+.st h5{margin:0 0 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.st ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.st li{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+
+/* ---------- contact ---------- */
+.contact{padding:clamp(56px,8vw,104px) 0 clamp(40px,6vw,64px);border-top:1px solid var(--line)}
+.contact h2{max-width:14ch}
+.contact .lede{margin-top:20px;font-size:16px;max-width:52ch}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.link-card{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:12px;padding:15px 20px;transition:.25s var(--ease);min-width:208px}
+.link-card:hover{border-color:var(--accent);background:var(--panel);transform:translateY(-2px)}
+.link-card .ic{font-family:var(--mono);font-size:12px;color:var(--accent);flex:none}
+.link-card b{display:block;font-size:14.5px;font-weight:600}
+.link-card small{display:block;color:var(--faint);font-size:12px;font-family:var(--mono)}
+
+footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+@media(prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+}
+
+@media print{
+  :root{--bg:#fff;--ink:#111;--muted:#444;--faint:#777;--line:#ddd;--line-strong:#bbb;--accent:#a8336b;--panel:transparent}
+  body{font-size:10.5pt}
+  header.nav,.canvas-card,.cta,.lang,.hero-foot,.links,.skip,.sec-note,.todo{display:none!important}
+  section,.proj,.row{break-inside:avoid}
+  h1.name{font-size:34pt}
+  .tagline{font-size:15pt}
+  h2{font-size:16pt}
+  .hero-grid,.about-grid{grid-template-columns:1fr}
+  .sec-head{padding-top:18pt}
+  a{color:inherit}
+  .rv{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-es="Saltar al contenido" data-en="Skip to content">Saltar al contenido</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <span class="glyph" aria-hidden="true"></span>
+      <span><b>Diego Evans</b><small data-es="Data Science · Ingeniería" data-en="Data Science · Engineering">Data Science · Ingeniería</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#work"><i>01</i><span data-es="Trabajo" data-en="Work">Trabajo</span></a>
+      <a href="#about"><i>02</i><span data-es="Enfoque" data-en="Approach">Enfoque</span></a>
+      <a href="#experience"><i>03</i><span data-es="Trayectoria" data-en="Experience">Trayectoria</span></a>
+      <a href="#contact"><i>04</i><span data-es="Contacto" data-en="Contact">Contacto</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section id="top" class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span data-es="Disponible como consultor independiente" data-en="Available for independent consulting">Disponible como consultor independiente</span>
+      </span>
+
+      <p class="role">
+        <span data-es="Data Scientist · Director de Ingeniería de Datos" data-en="Data Scientist · Head of Data Engineering">Data Scientist · Director de Ingeniería de Datos</span>
+        &nbsp;·&nbsp;<span class="mono">Python · SQL · AWS · ML</span>
+      </p>
+
+      <h1 class="name">Diego Evans<em>.</em></h1>
+
+      <p class="tagline" data-es="Modelos que aguantan la operación" data-en="Models that survive the operation">Modelos que aguantan la operación</p>
+
+      <p class="lede" data-es="Construyo el dato, lo modelo y después hago ciencia con él. La cadena completa: de la consulta SQL al modelo que termina sosteniendo una decisión." data-en="I build the data, model it and then do science on it. The whole chain: from the SQL query to the model that ends up supporting a decision.">Construyo el dato, lo modelo y después hago ciencia con él. La cadena completa: de la consulta SQL al modelo que termina sosteniendo una decisión.</p>
+
+      <div class="cta">
+        <a class="btn primary" href="#work"><span data-es="Ver el trabajo" data-en="See the work">Ver el trabajo</span><i>↘</i></a>
+        <button class="btn ghost" type="button" id="printBtn"><span data-es="Guardar como PDF" data-en="Save as PDF">Guardar como PDF</span><i>↓</i></button>
+      </div>
+    </div>
+
+    <figure class="canvas-card rv">
+      <figcaption class="canvas-head">
+        <span class="lab" data-es="Proyección de embeddings" data-en="Embedding projection">Proyección de embeddings</span>
+        <span class="lab lab-accent">UMAP · HDBSCAN</span>
+      </figcaption>
+      <div class="canvas-wrap">
+        <canvas id="cloud" role="img" aria-label="Nube de puntos tridimensional en rotación que representa agrupamientos semánticos"></canvas>
+      </div>
+      <div class="canvas-foot">
+        <span class="lab" id="cloudMeta">420 · 5</span>
+        <button class="cv-btn" type="button" id="cloudBtn">Pausar</button>
+      </div>
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <div class="hero-foot">
+      <span class="lab" data-es="Santiago, Chile · Trabajo remoto" data-en="Santiago, Chile · Remote-friendly">Santiago, Chile · Trabajo remoto</span>
+      <span class="lab lab-accent" data-es="Pronóstico · Capacidad · RAG" data-en="Forecasting · Capacity · RAG">Pronóstico · Capacidad · RAG</span>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="lab lab-accent">01 / <span data-es="Trabajo destacado" data-en="Selected work">Trabajo destacado</span></span>
+        <h2 style="margin-top:12px"><span data-es="Trabajo destacado" data-en="Selected work">Trabajo destacado</span><em>04</em></h2>
+      </div>
+      <p class="sec-note" data-es="Planificación académica, pronóstico calibrado y recuperación semántica. Tres repositorios públicos y una tesis de magíster pendiente de defensa." data-en="Academic planning, calibrated forecasting and semantic retrieval. Three public repositories and a master's thesis awaiting defense.">Planificación académica, pronóstico calibrado y recuperación semántica. Tres repositorios públicos y una tesis de magíster pendiente de defensa.</p>
+    </div>
+
+    <div class="work-list">
+
+      <article class="proj rv">
+        <div class="proj-num">/01</div>
+        <div>
+          <div class="kicker" data-es="Planificación de capacidad" data-en="Capacity planning">Planificación de capacidad</div>
+          <h3><a href="https://github.com/diegoevans2-arch/sostrato-el-arquitecto" target="_blank" rel="noopener">Sóstrato</a><span class="arrow">↗</span><span class="yr">2026</span></h3>
+          <p data-es="Proyección de ocupación de salas y laboratorios para el período 2027-2031, sobre datos anonimizados. Simulación Monte Carlo para los escenarios de demanda, predicción conforme para las bandas y validación walk-forward contra la operación histórica." data-en="Room and laboratory occupancy projection for 2027-2031, on anonymized data. Monte Carlo simulation for the demand scenarios, conformal prediction for the intervals and walk-forward validation against historical operation.">Proyección de ocupación de salas y laboratorios para el período 2027-2031, sobre datos anonimizados. Simulación Monte Carlo para los escenarios de demanda, predicción conforme para las bandas y validación walk-forward contra la operación histórica.</p>
+        </div>
+        <div>
+          <div class="metric"><b data-es="5 años" data-en="5 years">5 años</b><span data-es="de horizonte proyectado" data-en="of projected horizon">de horizonte proyectado</span></div>
+          <div class="tags">
+            <span class="tag">Monte Carlo</span><span class="tag">Conformal prediction</span><span class="tag">Walk-forward</span><span class="tag">Python</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj rv">
+        <div class="proj-num">/02</div>
+        <div>
+          <div class="kicker" data-es="Pronóstico de demanda" data-en="Demand forecasting">Pronóstico de demanda</div>
+          <h3><a href="https://github.com/diegoevans2-arch/Euribia---ML-Model" target="_blank" rel="noopener">Euribia</a><span class="arrow">↗</span><span class="yr">2026</span></h3>
+          <p data-es="Pronóstico de demanda de asignaturas sobre el ERP Banner. CatBoost no predice la serie: corrige el error del naive estacional, que es el baseline difícil de batir. Validación walk-forward y bandas calibradas con predicción conforme." data-en="Subject demand forecasting on the Banner ERP. CatBoost does not predict the series: it corrects the seasonal naive's error, which is the baseline that is genuinely hard to beat. Walk-forward validation and intervals calibrated with conformal prediction.">Pronóstico de demanda de asignaturas sobre el ERP Banner. CatBoost no predice la serie: corrige el error del naive estacional, que es el baseline difícil de batir. Validación walk-forward y bandas calibradas con predicción conforme.</p>
+        </div>
+        <div>
+          <div class="metric"><b>10,6 %</b><span data-es="de skill sobre el baseline" data-en="of skill over the baseline">de skill sobre el baseline</span></div>
+          <div class="tags">
+            <span class="tag">CatBoost</span><span class="tag">ERP Banner</span><span class="tag">Walk-forward</span><span class="tag">Hugging Face</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj rv">
+        <div class="proj-num">/03</div>
+        <div>
+          <div class="kicker" data-es="Recuperación semántica" data-en="Semantic retrieval">Recuperación semántica</div>
+          <h3><a href="https://github.com/diegoevans2-arch/astroforge-embedding-factory" target="_blank" rel="noopener">AstroForge</a><span class="arrow">↗</span><span class="yr">2026</span></h3>
+          <p data-es="La fase de indexación de un sistema RAG construida como artefacto medible: cada etapa del pipeline expone sus propias métricas en lugar de esconderlas tras el resultado final. La inferencia corre íntegra en el navegador sobre transformers.js." data-en="The indexing phase of a RAG system built as a measurable artifact: every stage of the pipeline exposes its own metrics instead of hiding them behind the final result. Inference runs entirely in the browser on transformers.js.">La fase de indexación de un sistema RAG construida como artefacto medible: cada etapa del pipeline expone sus propias métricas en lugar de esconderlas tras el resultado final. La inferencia corre íntegra en el navegador sobre transformers.js.</p>
+        </div>
+        <div>
+          <div class="metric"><b data-es="0 servidores" data-en="0 servers">0 servidores</b><span data-es="inferencia en el cliente" data-en="client-side inference">inferencia en el cliente</span></div>
+          <div class="tags">
+            <span class="tag">RAG</span><span class="tag">Embeddings</span><span class="tag">transformers.js</span><span class="tag">FAISS</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj rv">
+        <div class="proj-num">/04</div>
+        <div>
+          <div class="kicker" data-es="Minería bibliométrica" data-en="Bibliometric mining">Minería bibliométrica</div>
+          <h3>ADS Compass<span class="yr" data-es="2026 · Tesis de magíster" data-en="2026 · Master's thesis">2026 · Tesis de magíster</span></h3>
+          <p data-es="Plataforma de minería bibliométrica sobre el NASA Astrophysics Data System. Datalake de 1,24 millones de documentos en S3 consultado con Athena por partition projection, embeddings Qwen3 sobre SageMaker con GPU y jerarquía temática construida con UMAP y HDBSCAN." data-en="Bibliometric mining platform over the NASA Astrophysics Data System. A 1.24-million-document datalake on S3 queried through Athena with partition projection, Qwen3 embeddings on GPU-backed SageMaker, and a thematic hierarchy built with UMAP and HDBSCAN.">Plataforma de minería bibliométrica sobre el NASA Astrophysics Data System. Datalake de 1,24 millones de documentos en S3 consultado con Athena por partition projection, embeddings Qwen3 sobre SageMaker con GPU y jerarquía temática construida con UMAP y HDBSCAN.</p>
+        </div>
+        <div>
+          <div class="metric"><b>1,24 M</b><span data-es="documentos indexados" data-en="indexed documents">documentos indexados</span></div>
+          <div class="tags">
+            <span class="tag">AWS Athena</span><span class="tag">SageMaker</span><span class="tag">UMAP · HDBSCAN</span>
+            <span class="tag private" data-es="Repositorio privado" data-en="Private repository">Repositorio privado</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="lab lab-accent">02 / <span data-es="Cómo trabajo" data-en="How I work">Cómo trabajo</span></span>
+        <h2 style="margin-top:12px"><span data-es="Tres reglas que no negocio" data-en="Three rules I don't negotiate">Tres reglas que no negocio</span></h2>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div>
+        <p class="about-lede" data-es="Trabajo en la frontera entre el dato institucional y la decisión que alguien tiene que firmar." data-en="I work at the border between institutional data and the decision someone has to sign.">Trabajo en la frontera entre el dato institucional y la decisión que alguien tiene que firmar.</p>
+        <p class="about-sub" data-es="Las reglas de negocio de mis proyectos son específicas porque se construyeron contra operación real, no contra un dataset de ejemplo. Lo que se generaliza es el método: baseline explícito, validación temporal honesta e incertidumbre declarada." data-en="The business rules in my projects are specific because they were built against real operations, not an example dataset. What generalizes is the method: an explicit baseline, honest temporal validation and declared uncertainty.">Las reglas de negocio de mis proyectos son específicas porque se construyeron contra operación real, no contra un dataset de ejemplo. Lo que se generaliza es el método: baseline explícito, validación temporal honesta e incertidumbre declarada.</p>
+      </div>
+
+      <div class="principles">
+        <div class="pr rv">
+          <span class="n">01</span>
+          <h4 data-es="La incertidumbre se declara, no se esconde" data-en="Uncertainty gets declared, not hidden">La incertidumbre se declara, no se esconde</h4>
+          <p data-es="Toda proyección sale con banda calibrada por predicción conforme. Un número solo, sin intervalo, le traslada al que decide un riesgo que no puede ver." data-en="Every projection ships with an interval calibrated by conformal prediction. A bare number hands the decision-maker a risk they cannot see.">Toda proyección sale con banda calibrada por predicción conforme. Un número solo, sin intervalo, le traslada al que decide un riesgo que no puede ver.</p>
+        </div>
+        <div class="pr rv">
+          <span class="n">02</span>
+          <h4 data-es="Un modelo sin baseline no prueba nada" data-en="A model without a baseline proves nothing">Un modelo sin baseline no prueba nada</h4>
+          <p data-es="El naive estacional es difícil de batir y por eso es el rival correcto. La cifra que reporto es la diferencia contra él, no un R² que luce bien en aislamiento." data-en="The seasonal naive is hard to beat, and that is exactly why it is the right opponent. The figure I report is the gap against it, not an R² that looks good in isolation.">El naive estacional es difícil de batir y por eso es el rival correcto. La cifra que reporto es la diferencia contra él, no un R² que luce bien en aislamiento.</p>
+        </div>
+        <div class="pr rv">
+          <span class="n">03</span>
+          <h4 data-es="Lo medible se expone" data-en="What is measurable gets exposed">Lo medible se expone</h4>
+          <p data-es="Cada etapa del pipeline publica sus métricas, no solo la última. Si una decisión no se puede auditar hasta su dato de origen, el sistema todavía no está terminado." data-en="Every stage of the pipeline publishes its metrics, not just the last one. If a decision cannot be audited back to its source data, the system is not finished yet.">Cada etapa del pipeline publica sus métricas, no solo la última. Si una decisión no se puede auditar hasta su dato de origen, el sistema todavía no está terminado.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="lab lab-accent">03 / <span data-es="Trayectoria" data-en="Experience">Trayectoria</span></span>
+        <h2 style="margin-top:12px"><span data-es="Trayectoria" data-en="Experience">Trayectoria</span></h2>
+      </div>
+    </div>
+
+    <div class="tl">
+      <div class="row rv">
+        <div class="when" data-es="Actualidad" data-en="Present">Actualidad</div>
+        <div>
+          <h4 data-es="Director de Ingeniería de Datos" data-en="Head of Data Engineering &amp; Analytics">Director de Ingeniería de Datos</h4>
+          <p class="org" data-es="Educación superior · Chile" data-en="Higher education · Chile">Educación superior · Chile</p>
+          <p data-es="Arquitectura y operación de la capa de datos institucional: integridad y estrategias de carga en migraciones, disposición del dato para las áreas que deciden, y los modelos de pronóstico que sostienen la planificación académica." data-en="Architecture and operation of the institutional data layer: integrity and load strategies in migrations, data availability for the areas that decide, and the forecasting models behind academic planning.">Arquitectura y operación de la capa de datos institucional: integridad y estrategias de carga en migraciones, disposición del dato para las áreas que deciden, y los modelos de pronóstico que sostienen la planificación académica.</p>
+        </div>
+      </div>
+
+      <div class="row rv">
+        <div class="when" data-es="Formación" data-en="Education">Formación</div>
+        <div>
+          <h4 data-es="Magíster en Data Science" data-en="MSc in Data Science">Magíster en Data Science</h4>
+          <p class="org">Universidad San Sebastián</p>
+          <p data-es="Tesis concluida y pendiente de defensa: ADS Compass, minería bibliométrica sobre el NASA ADS." data-en="Thesis completed, awaiting defense: ADS Compass, bibliometric mining over the NASA ADS.">Tesis concluida y pendiente de defensa: ADS Compass, minería bibliométrica sobre el NASA ADS.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="st">
+        <h5 data-es="Lenguajes y datos" data-en="Languages &amp; data">Lenguajes y datos</h5>
+        <ul><li>Python</li><li>SQL</li><li>pandas</li><li>NumPy</li><li>PyArrow</li></ul>
+      </div>
+      <div class="st">
+        <h5 data-es="Modelado" data-en="Modeling">Modelado</h5>
+        <ul><li>scikit-learn</li><li>CatBoost</li><li>LightGBM</li><li>XGBoost</li><li>Optuna</li><li>SHAP</li><li>Conformal prediction</li></ul>
+      </div>
+      <div class="st">
+        <h5>AWS</h5>
+        <ul><li>S3</li><li>Athena</li><li>Glue</li><li>SageMaker</li><li>Bedrock</li></ul>
+      </div>
+      <div class="st">
+        <h5 data-es="Lenguaje natural" data-en="Natural language">Lenguaje natural</h5>
+        <ul><li>sentence-transformers</li><li>transformers.js</li><li>FAISS</li><li>UMAP</li><li>HDBSCAN</li></ul>
+      </div>
+      <div class="st">
+        <h5 data-es="Entrega" data-en="Delivery">Entrega</h5>
+        <ul><li>Plotly</li><li>Dash</li><li>Hugging Face Spaces</li><li>Git</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <span class="lab lab-accent">04 / <span data-es="Conversemos" data-en="Let's talk">Conversemos</span></span>
+    <h2 style="margin-top:14px"><span data-es="El próximo problema difícil" data-en="The next hard problem">El próximo problema difícil</span><em>✳</em></h2>
+    <p class="lede" data-es="Pronóstico de demanda, planificación de capacidad, arquitectura de datos en la nube y sistemas de recuperación semántica. Si el problema tiene operación real detrás, mejor." data-en="Demand forecasting, capacity planning, cloud data architecture and semantic retrieval systems. If there are real operations behind the problem, so much the better.">Pronóstico de demanda, planificación de capacidad, arquitectura de datos en la nube y sistemas de recuperación semántica. Si el problema tiene operación real detrás, mejor.</p>
+
+    <div class="links">
+      <a class="link-card" href="mailto:diego.evans02@outlook.com">
+        <span class="ic">@</span>
+        <span><b data-es="Correo" data-en="Email">Correo</b><small>diego.evans02@outlook.com</small></span>
+      </a>
+      <a class="link-card" href="https://www.linkedin.com/in/diego-evans-perez-paz-961738403/" target="_blank" rel="noopener">
+        <span class="ic">in</span>
+        <span><b>LinkedIn</b><small>diego-evans-perez-paz</small></span>
+      </a>
+      <a class="link-card" href="https://github.com/diegoevans2-arch" target="_blank" rel="noopener">
+        <span class="ic">&lt;/&gt;</span>
+        <span><b>GitHub</b><small>diegoevans2-arch</small></span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span class="lab">© <span id="yr">2026</span> Diego Evans Pérez Paz</span>
+    <span class="lab" data-es="Hecho con HTML, CSS y nada más" data-en="Built with HTML, CSS and nothing else">Hecho con HTML, CSS y nada más</span>
+  </footer>
+</div>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- i18n ---------- */
+  var nodes = document.querySelectorAll('[data-es][data-en]');
+  var btns  = document.querySelectorAll('.lang button');
+
+  function setLang(lang){
+    document.documentElement.lang = lang;
+    for (var i=0;i<nodes.length;i++){
+      var v = nodes[i].getAttribute('data-'+lang);
+      if (v !== null) nodes[i].innerHTML = v;
+    }
+    for (var j=0;j<btns.length;j++){
+      btns[j].setAttribute('aria-pressed', String(btns[j].getAttribute('data-lang') === lang));
+    }
+    try { localStorage.setItem('lang', lang); } catch(e){}
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('lang'); } catch(e){}
+  if (saved !== 'es' && saved !== 'en'){
+    saved = (navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+  }
+
+  /* ---------- point cloud ---------- */
+  var cv = document.getElementById('cloud');
+  var ctx = cv.getContext('2d');
+  var N = 420, K = 5, pts = [], running = !reduce, raf = null, ang = 0, dpr = 1;
+  var btn = document.getElementById('cloudBtn');
+
+  function rnd(){ return (Math.random()+Math.random()+Math.random()-1.5)/1.5; }
+
+  (function build(){
+    var centers = [];
+    for (var c=0;c<K;c++){
+      var t = c/K*Math.PI*2;
+      centers.push([Math.cos(t)*0.52, (c%2?1:-1)*0.30 + rnd()*0.10, Math.sin(t)*0.52]);
+    }
+    for (var i=0;i<N;i++){
+      var ce = centers[i % K];
+      pts.push({ x: ce[0]+rnd()*0.26, y: ce[1]+rnd()*0.22, z: ce[2]+rnd()*0.26, c: i % K });
+    }
+  })();
+
+  function resize(){
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width  = Math.max(1, Math.round(r.width*dpr));
+    cv.height = Math.max(1, Math.round(r.height*dpr));
+  }
+
+  function draw(){
+    var w = cv.width, h = cv.height;
+    if (!w || !h) return;
+    ctx.clearRect(0,0,w,h);
+    var cx = w/2, cy = h/2, scale = Math.min(w,h)*0.40;
+    var sa = Math.sin(ang), ca = Math.cos(ang);
+
+    var proj = [];
+    for (var i=0;i<pts.length;i++){
+      var p = pts[i];
+      var x = p.x*ca - p.z*sa, z = p.x*sa + p.z*ca;
+      var d = 2.6/(2.6 + z);
+      proj.push({ sx: cx + x*scale*d, sy: cy + p.y*scale*d, d: d, z: z, c: p.c });
+    }
+    proj.sort(function(a,b){ return b.z - a.z; });
+
+    for (var j=0;j<proj.length;j++){
+      var q = proj[j];
+      var o = Math.max(0.06, Math.min(0.92, (q.d - 0.62)*2.3));
+      var r2 = Math.max(0.7, q.d*2.0*dpr);
+      ctx.beginPath();
+      ctx.arc(q.sx, q.sy, r2, 0, Math.PI*2);
+      ctx.fillStyle = (q.c === 0 || q.c === 3)
+        ? 'rgba(233,154,189,' + o.toFixed(3) + ')'
+        : 'rgba(243,241,242,' + (o*0.72).toFixed(3) + ')';
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(243,241,242,.07)';
+    ctx.lineWidth = dpr;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, scale*1.02, scale*0.34, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+
+  function loop(){ if (!running){ raf = null; return; } ang += 0.0032; draw(); raf = requestAnimationFrame(loop); }
+  function start(){ if (running && raf === null) raf = requestAnimationFrame(loop); }
+  function stop(){ if (raf !== null){ cancelAnimationFrame(raf); raf = null; } }
+
+  function syncBtn(){
+    var l = document.documentElement.lang;
+    btn.textContent = running ? (l === 'en' ? 'Pause' : 'Pausar') : (l === 'en' ? 'Play' : 'Reanudar');
+  }
+
+  setLang(saved);
+  syncBtn();
+
+  for (var k=0;k<btns.length;k++){
+    btns[k].addEventListener('click', function(){ setLang(this.getAttribute('data-lang')); syncBtn(); });
+  }
+
+  document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+
+  var nav = document.getElementById('nav');
+  var onScroll = function(){ nav.classList.toggle('stuck', window.scrollY > 8); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive:true});
+
+  if (!reduce && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:.08});
+    Array.prototype.forEach.call(document.querySelectorAll('.rv'), function(el){ io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll('.rv'), function(el){ el.classList.add('in'); });
+  }
+
+  resize(); draw();
+  if ('ResizeObserver' in window){ new ResizeObserver(function(){ resize(); draw(); }).observe(cv); }
+  else { window.addEventListener('resize', function(){ resize(); draw(); }); }
+
+  document.getElementById('cloudMeta').textContent = N + ' · ' + K;
+  btn.addEventListener('click', function(){
+    running = !running;
+    if (running){ start(); } else { stop(); }
+    syncBtn();
+  });
+
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){ if (e[0].isIntersecting){ start(); } else { stop(); } }, {threshold:0}).observe(cv);
+  } else { start(); }
+
+  document.addEventListener('visibilitychange', function(){ if (document.hidden){ stop(); } else { start(); } });
+})();
+</script>
+</body>
+</html>
