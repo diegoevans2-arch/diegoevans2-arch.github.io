@@ -8,6 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#09090a">
+<script>
+(function(){
+  var t = null;
+  try { t = localStorage.getItem('theme'); } catch(e){}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
 :root{
   --bg:#09090a;
@@ -18,12 +27,44 @@
   --line-strong:rgba(243,241,242,.26);
   --accent:#e99abd;
   --panel:rgba(243,241,242,.035);
+  --on-ink:#09090a;
+  --on-accent:#09090a;
+  --nav-bg:rgba(9,9,10,.72);
+  --card-bg:linear-gradient(170deg,rgba(243,241,242,.045),rgba(243,241,242,.012));
+  --pop-bg:rgba(12,12,14,.88);
+  --pop-soft:rgba(12,12,14,.7);
+  color-scheme:dark;
   --ease:cubic-bezier(.16,1,.3,1);
   --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
   --gutter:clamp(16px,5vw,72px);
   --maxw:1240px;
 }
+:root[data-theme="light"]{
+  --bg:#f6f4f1;
+  --ink:#151315;
+  --muted:rgba(21,19,21,.68);
+  --faint:rgba(21,19,21,.47);
+  --line:rgba(21,19,21,.12);
+  --line-strong:rgba(21,19,21,.24);
+  --accent:#b23a72;
+  --panel:rgba(21,19,21,.035);
+  --on-ink:#f6f4f1;
+  --on-accent:#fff;
+  --nav-bg:rgba(246,244,241,.78);
+  --pop-bg:rgba(255,253,251,.92);
+  --pop-soft:rgba(255,253,251,.8);
+  color-scheme:light;
+}
+:root[data-theme="light"] .canvas-card{--card-bg:linear-gradient(170deg,#fffdfb,#efece8);box-shadow:0 18px 50px -30px rgba(21,19,21,.35)}
+body{transition:background-color .35s var(--ease),color .35s var(--ease)}
+.theme{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:50%;background:none;color:var(--muted);cursor:pointer;transition:.2s var(--ease)}
+.theme:hover{color:var(--ink);border-color:var(--line-strong)}
+.theme svg{width:15px;height:15px}
+.theme .sun{display:none}
+:root[data-theme="light"] .theme .sun{display:block}
+:root[data-theme="light"] .theme .moon{display:none}
+.nav-tools{display:flex;align-items:center;gap:10px;flex:none}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -34,10 +75,10 @@ body{
 }
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
-::selection{background:var(--accent);color:#09090a}
+::selection{background:var(--accent);color:var(--on-accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 
-.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#09090a;padding:10px 16px;z-index:100;font-weight:600}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on-accent);padding:10px 16px;z-index:100;font-weight:600}
 .skip:focus{left:var(--gutter);top:12px}
 
 .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter)}
@@ -49,7 +90,7 @@ img{max-width:100%;display:block}
 header.nav{
   position:sticky;top:0;z-index:50;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  background:rgba(9,9,10,.72);
+  background:var(--nav-bg);
   border-bottom:1px solid transparent;transition:border-color .3s var(--ease);
 }
 header.nav.stuck{border-bottom-color:var(--line)}
@@ -61,7 +102,7 @@ header.nav.stuck{border-bottom-color:var(--line)}
   box-shadow:0 0 0 1px var(--line-strong);
 }
 .brand b{font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap}
-.brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-top:1px}
+.brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-top:1px;white-space:nowrap}
 .nav-links{display:flex;align-items:center;gap:26px}
 .nav-links a{font-size:13px;color:var(--muted);transition:color .2s;display:flex;align-items:baseline;gap:5px}
 .nav-links a:hover{color:var(--ink)}
@@ -72,10 +113,10 @@ header.nav.stuck{border-bottom-color:var(--line)}
   font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
   padding:5px 11px;transition:.2s var(--ease);
 }
-.lang button[aria-pressed="true"]{background:var(--ink);color:#09090a;font-weight:500}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);font-weight:500}
 .lang button:hover{color:var(--ink)}
-.lang button[aria-pressed="true"]:hover{color:#09090a}
-@media(max-width:760px){.nav-links{display:none}}
+.lang button[aria-pressed="true"]:hover{color:var(--on-ink)}
+@media(max-width:860px){.nav-links{display:none}}
 
 /* ---------- hero ---------- */
 .hero{padding:clamp(48px,7vw,96px) 0 clamp(56px,7vw,104px)}
@@ -93,7 +134,8 @@ header.nav.stuck{border-bottom-color:var(--line)}
 
 .role{margin:26px 0 10px;font-size:14px;color:var(--muted)}
 .role span.mono{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.06em}
-h1.name{margin:0;font-size:clamp(50px,9.5vw,104px);line-height:.92;font-weight:800;letter-spacing:-.045em}
+h1.name{margin:0;font-size:clamp(40px,6.4vw,84px);line-height:.95;font-weight:800;letter-spacing:-.045em;text-align:center}
+h1.name span{display:block;white-space:nowrap}
 h1.name em{font-style:normal;color:var(--accent)}
 .tagline{margin:clamp(22px,3vw,34px) 0 0;font-size:clamp(23px,3vw,33px);line-height:1.18;font-weight:600;letter-spacing:-.02em;max-width:17ch}
 .lede{margin:18px 0 0;color:var(--muted);font-size:15.5px;max-width:46ch}
@@ -104,20 +146,81 @@ h1.name em{font-style:normal;color:var(--accent)}
   transition:.25s var(--ease);border:1px solid var(--line-strong);background:none;color:var(--ink);
   font-family:inherit;
 }
-.btn.primary{background:var(--ink);color:#09090a;border-color:var(--ink);font-weight:600}
+.btn.primary{background:var(--ink);color:var(--on-ink);border-color:var(--ink);font-weight:600}
 .btn.primary:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
 .btn.ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
 .btn i{font-style:normal;font-family:var(--mono);font-size:12px}
 
 .canvas-card{
   position:relative;border:1px solid var(--line);border-radius:14px;
-  background:linear-gradient(170deg,rgba(243,241,242,.045),rgba(243,241,242,.012));
+  background:var(--card-bg);
   padding:14px;aspect-ratio:1/.92;display:flex;flex-direction:column;min-height:300px;margin:0;
 }
 .canvas-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .canvas-wrap{flex:1;position:relative;min-height:0}
-#cloud{position:absolute;inset:0;width:100%;height:100%}
-.canvas-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:8px}
+#atlas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#atlas.drag{cursor:grabbing}
+.at-hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--faint);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.at-hint.gone{opacity:0}
+.at-modes{position:absolute;top:6px;left:6px;display:flex;gap:2px;padding:3px;border-radius:9px;z-index:1;
+  background:var(--pop-soft);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.at-modes button{background:none;border:0;color:var(--faint);cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:4px 9px;border-radius:6px;white-space:nowrap;transition:color .2s,background .2s}
+.at-modes button:hover{color:var(--ink)}
+.at-modes .at-sep{width:1px;height:14px;align-self:center;background:var(--line-strong);margin:0 3px}
+.at-modes .at-zv{align-self:center;min-width:36px;text-align:center;font-family:var(--mono);font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+.at-modes button.at-z{font-size:13px;line-height:1;padding:3px 8px}
+.at-modes button:disabled{opacity:.35;cursor:default}
+.at-modes button[aria-pressed="true"]{color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.at-panel{
+  position:absolute;top:0;left:0;width:min(250px,calc(100% - 12px));max-height:calc(100% - 12px);overflow:auto;
+  background:var(--pop-bg);border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 14px 40px -18px rgba(0,0,0,.35);padding:14px 14px 12px;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:atIn .22s var(--ease);
+}
+@keyframes atIn{from{opacity:0;transform:scale(.96)}}
+.at-panel .at-x{position:absolute;top:8px;right:8px;z-index:1}
+.at-card{display:block;color:inherit;text-decoration:none;border-radius:8px;outline-offset:4px}
+.at-card .at-go{margin-top:2px}
+.at-card:hover .at-go,.at-card:focus-visible .at-go{background:var(--accent)}
+.at-card:hover h3{color:var(--accent)}
+.at-tip{position:absolute;top:0;left:0;max-width:230px;padding:9px 11px;border-radius:10px;pointer-events:none;
+  background:var(--pop-bg);border:1px solid var(--line-strong);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.at-tip b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.at-tip span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.at-tip small{display:block;margin-top:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+@media(hover:none){.at-tip{display:none}}
+.at-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.at-fam{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.at-fam i,.at-leg i,.at-item i{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.at-x{background:none;border:0;color:var(--faint);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
+.at-x:hover{color:var(--ink);background:var(--panel)}
+.at-panel h3{margin:8px 26px 6px 0;transition:color .2s;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.at-panel p{margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.at-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.at-chip{background:none;border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:999px;cursor:pointer;transition:.2s}
+.at-chip:hover{color:var(--ink);border-color:var(--line-strong)}
+.at-go{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:var(--ink);color:var(--on-ink);font-size:13px;font-weight:600;text-decoration:none;transition:.2s}
+.at-go:hover{background:var(--accent)}
+.at-priv{display:block;text-align:center;padding:9px 12px;border-radius:999px;border:1px dashed var(--line-strong);color:var(--faint);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.at-list{list-style:none;margin:0;padding:0}
+.at-item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.at-item:hover{background:var(--panel)}
+.at-item small{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.at-legend{display:flex;flex-wrap:wrap;gap:4px 12px}
+.at-leg{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;cursor:pointer;color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;transition:color .2s}
+.at-leg:hover,.at-leg[aria-pressed="true"]{color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:560px){
+  .canvas-card{aspect-ratio:auto}
+  .canvas-wrap{flex:none;height:min(112vw,460px)}
+  .at-panel{top:auto!important;left:6px!important;right:6px;bottom:6px;width:auto;max-height:58%;padding:12px 12px 10px}
+  .at-panel h3{margin:6px 0 4px}
+  .at-panel p{margin-bottom:10px}
+  .at-chips{display:none}
+  .at-modes button{padding:4px 6px;letter-spacing:0}
+  .at-modes button.at-z{padding:3px 6px}
+  .at-modes .at-zv{min-width:30px}
+}
+.canvas-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;padding-top:8px}
 .cv-btn{
   background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;
   font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
@@ -164,7 +267,7 @@ h2 em{font-style:normal;color:var(--faint);margin-left:.4em}
 .metric span{font-size:12.5px;color:var(--muted)}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
 .tag{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.tag.private{border-color:rgba(233,154,189,.4);color:var(--accent)}
+.tag.private{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
 
 /* ---------- about ---------- */
 .about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px)}
@@ -186,6 +289,31 @@ h2 em{font-style:normal;color:var(--faint);margin-left:.4em}
 .row h4{margin:0 0 3px;font-size:18px;font-weight:600;letter-spacing:-.015em}
 .row .org{color:var(--accent);font-size:13.5px;margin:0 0 9px}
 .row p{margin:0;color:var(--muted);font-size:14.5px}
+.row ul.xp{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.row ul.xp li{position:relative;padding-left:16px;color:var(--muted);font-size:14px;line-height:1.55}
+.row ul.xp li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:1px;background:var(--accent)}
+.row ul.xp b{color:var(--ink);font-weight:600}
+.row .when small{display:block;margin-top:4px;color:var(--faint);opacity:.75}
+.creds{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:clamp(30px,4vw,48px)}
+.cr{background:var(--bg);padding:22px}
+.cr h5{margin:0 0 14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.cr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.cr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:baseline}
+.cr li b{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.cr li a b{border-bottom:1px solid transparent;transition:border-color .2s}
+.cr li a:hover b{border-bottom-color:var(--accent)}
+.cr li a i{font-style:normal;color:var(--accent);font-family:var(--mono);font-size:12px}
+.cr li span{grid-column:1;color:var(--muted);font-size:13px}
+.cr li time{grid-row:1;grid-column:2;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.06em;white-space:nowrap}
+.more{margin-top:clamp(30px,4vw,44px)}
+.more h5{margin:0 0 14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:500}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.mini{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;transition:.25s var(--ease)}
+.mini:hover{border-color:var(--line-strong);background:var(--panel);transform:translateY(-2px)}
+.mini b{font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.mini b i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--accent);margin-left:6px}
+.mini p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.mini small{margin-top:auto;padding-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .todo{border:1px dashed rgba(233,154,189,.45);border-radius:8px;padding:12px 14px;color:var(--accent);font-size:13.5px;background:rgba(233,154,189,.05)}
 .todo b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px;opacity:.85}
 
@@ -217,7 +345,9 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
   :root{--bg:#fff;--ink:#111;--muted:#444;--faint:#777;--line:#ddd;--line-strong:#bbb;--accent:#a8336b;--panel:transparent}
   body{font-size:10.5pt}
   header.nav,.canvas-card,.cta,.lang,.hero-foot,.links,.skip,.sec-note,.todo{display:none!important}
-  section,.proj,.row{break-inside:avoid}
+  section{break-inside:auto}
+  .proj,.row,.mini,.cr li{break-inside:avoid}
+  .mini{border-color:#ddd}
   h1.name{font-size:34pt}
   .tagline{font-size:15pt}
   h2{font-size:16pt}
@@ -243,9 +373,15 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
       <a href="#experience"><i>03</i><span data-es="Trayectoria" data-en="Experience">Trayectoria</span></a>
       <a href="#contact"><i>04</i><span data-es="Contacto" data-en="Contact">Contacto</span></a>
     </nav>
-    <div class="lang" role="group" aria-label="Idioma / Language">
-      <button type="button" data-lang="es" aria-pressed="true">ES</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <div class="nav-tools">
+      <button class="theme" type="button" id="themeBtn" aria-label="Cambiar a modo claro">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+      </button>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </div>
 </header>
@@ -257,15 +393,15 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
     <div>
       <span class="status">
         <span class="dot" aria-hidden="true"></span>
-        <span data-es="Disponible como consultor independiente" data-en="Available for independent consulting">Disponible como consultor independiente</span>
+        <span data-es="Abierto a colaboraciones y proyectos de investigación" data-en="Open to collaborations and research projects">Abierto a colaboraciones y proyectos de investigación</span>
       </span>
 
       <p class="role">
-        <span data-es="Data Scientist · Director de Ingeniería de Datos" data-en="Data Scientist · Head of Data Engineering">Data Scientist · Director de Ingeniería de Datos</span>
-        &nbsp;·&nbsp;<span class="mono">Python · SQL · AWS · ML</span>
+        <span>Data Scientist · Head of Data Engineering</span>
+        &nbsp;·&nbsp;<span class="mono">Python · SQL · Cloud Infrastructure · ML</span>
       </p>
 
-      <h1 class="name">Diego Evans<em>.</em></h1>
+      <h1 class="name"><span>Diego Evans</span><span>Pérez Paz<em>.</em></span></h1>
 
       <p class="tagline" data-es="Modelos que aguantan la operación" data-en="Models that survive the operation">Modelos que aguantan la operación</p>
 
@@ -279,16 +415,39 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
 
     <figure class="canvas-card rv">
       <figcaption class="canvas-head">
-        <span class="lab" data-es="Proyección de embeddings" data-en="Embedding projection">Proyección de embeddings</span>
-        <span class="lab lab-accent">UMAP · HDBSCAN</span>
+        <span class="lab" data-es="Atlas de proyectos" data-en="Project atlas">Atlas de proyectos</span>
+        <span class="lab lab-accent" data-es="9 repos · 13 conceptos" data-en="9 repos · 13 concepts">9 repos · 13 conceptos</span>
       </figcaption>
-      <div class="canvas-wrap">
-        <canvas id="cloud" role="img" aria-label="Nube de puntos tridimensional en rotación que representa agrupamientos semánticos"></canvas>
+      <div class="canvas-wrap" id="atWrap">
+        <canvas id="atlas" role="img" aria-label="Atlas 3D interactivo de los proyectos en GitHub, enlazados por los métodos que comparten"></canvas>
+        <span class="at-hint" id="atHint" data-es="Arrastra para orbitar · clic en un proyecto" data-en="Drag to orbit · click a project">Arrastra para orbitar · clic en un proyecto</span>
+        <div class="at-modes" id="atModes" role="toolbar" aria-label="Disposición">
+          <button type="button" data-mode="atlas" aria-pressed="true">✦ Atlas</button>
+          <button type="button" data-mode="esfera" aria-pressed="false" data-es="◍ Esfera" data-en="◍ Sphere">◍ Esfera</button>
+          <button type="button" data-mode="capas" aria-pressed="false" data-es="≡ Capas" data-en="≡ Layers">≡ Capas</button>
+          <span class="at-sep" aria-hidden="true"></span>
+          <button type="button" class="at-z" id="atZoomOut" aria-label="Alejar">−</button>
+          <span class="at-zv" id="atZoomVal" aria-live="polite">100%</span>
+          <button type="button" class="at-z" id="atZoomIn" aria-label="Acercar">+</button>
+        </div>
+        <div class="at-tip" id="atTip" hidden aria-hidden="true"></div>
+        <div class="at-panel" id="atPanel" hidden></div>
       </div>
       <div class="canvas-foot">
-        <span class="lab" id="cloudMeta">420 · 5</span>
-        <button class="cv-btn" type="button" id="cloudBtn">Pausar</button>
+        <div class="at-legend" id="atLegend"></div>
+        <button class="cv-btn" type="button" id="atlasBtn">Pausar</button>
       </div>
+      <ul class="sr-only">
+        <li><a href="https://github.com/diegoevans2-arch/Euribia---ML-Model">Euribia</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/sostrato-el-arquitecto">Sóstrato El Arquitecto</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/Predictive-Model-of-University-Admission---Latam-CL">Admisión · Chile</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/astroforge-embedding-factory">AstroForge</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/Mining-the-Random---Library-of-Babel">Mining the Random</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/OA-Heat-Map-University">OA Heat Map</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/Modelacion-del-desempeno-economico-del-cluster-turistico-de-la-Region-de-La-Araucania">La Araucanía</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/Data-Science---Master-Data">Master Data</a></li>
+        <li><a href="https://github.com/diegoevans2-arch/Agent-El-Egipcio-I">El Egipcio</a></li>
+      </ul>
     </figure>
   </div>
 
@@ -307,7 +466,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
         <span class="lab lab-accent">01 / <span data-es="Trabajo destacado" data-en="Selected work">Trabajo destacado</span></span>
         <h2 style="margin-top:12px"><span data-es="Trabajo destacado" data-en="Selected work">Trabajo destacado</span><em>04</em></h2>
       </div>
-      <p class="sec-note" data-es="Planificación académica, pronóstico calibrado y recuperación semántica. Tres repositorios públicos y una tesis de magíster pendiente de defensa." data-en="Academic planning, calibrated forecasting and semantic retrieval. Three public repositories and a master's thesis awaiting defense.">Planificación académica, pronóstico calibrado y recuperación semántica. Tres repositorios públicos y una tesis de magíster pendiente de defensa.</p>
+      <p class="sec-note" data-es="Planificación académica, pronóstico calibrado y recuperación semántica. Cuatro proyectos destacados, entre ellos la tesis de magíster, y más repositorios abajo." data-en="Academic planning, calibrated forecasting and semantic retrieval. Four featured projects, including the master's thesis, and more repositories below.">Planificación académica, pronóstico calibrado y recuperación semántica. Cuatro proyectos destacados, entre ellos la tesis de magíster, y más repositorios abajo.</p>
     </div>
 
     <div class="work-list">
@@ -316,7 +475,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
         <div class="proj-num">/01</div>
         <div>
           <div class="kicker" data-es="Planificación de capacidad" data-en="Capacity planning">Planificación de capacidad</div>
-          <h3><a href="https://github.com/diegoevans2-arch/sostrato-el-arquitecto" target="_blank" rel="noopener">Sóstrato</a><span class="arrow">↗</span><span class="yr">2026</span></h3>
+          <h3><a href="https://github.com/diegoevans2-arch/sostrato-el-arquitecto" target="_blank" rel="noopener">Sóstrato El Arquitecto</a><span class="arrow">↗</span><span class="yr">2026</span></h3>
           <p data-es="Proyección de ocupación de salas y laboratorios para el período 2027-2031, sobre datos anonimizados. Simulación Monte Carlo para los escenarios de demanda, predicción conforme para las bandas y validación walk-forward contra la operación histórica." data-en="Room and laboratory occupancy projection for 2027-2031, on anonymized data. Monte Carlo simulation for the demand scenarios, conformal prediction for the intervals and walk-forward validation against historical operation.">Proyección de ocupación de salas y laboratorios para el período 2027-2031, sobre datos anonimizados. Simulación Monte Carlo para los escenarios de demanda, predicción conforme para las bandas y validación walk-forward contra la operación histórica.</p>
         </div>
         <div>
@@ -350,7 +509,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
           <p data-es="La fase de indexación de un sistema RAG construida como artefacto medible: cada etapa del pipeline expone sus propias métricas en lugar de esconderlas tras el resultado final. La inferencia corre íntegra en el navegador sobre transformers.js." data-en="The indexing phase of a RAG system built as a measurable artifact: every stage of the pipeline exposes its own metrics instead of hiding them behind the final result. Inference runs entirely in the browser on transformers.js.">La fase de indexación de un sistema RAG construida como artefacto medible: cada etapa del pipeline expone sus propias métricas en lugar de esconderlas tras el resultado final. La inferencia corre íntegra en el navegador sobre transformers.js.</p>
         </div>
         <div>
-          <div class="metric"><b data-es="0 servidores" data-en="0 servers">0 servidores</b><span data-es="inferencia en el cliente" data-en="client-side inference">inferencia en el cliente</span></div>
+          <div class="metric"><b data-es="Sin backend" data-en="No backend">Sin backend</b><span data-es="inferencia en el navegador" data-en="inference in the browser">inferencia en el navegador</span></div>
           <div class="tags">
             <span class="tag">RAG</span><span class="tag">Embeddings</span><span class="tag">transformers.js</span><span class="tag">FAISS</span>
           </div>
@@ -362,7 +521,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
         <div>
           <div class="kicker" data-es="Minería bibliométrica" data-en="Bibliometric mining">Minería bibliométrica</div>
           <h3>ADS Compass<span class="yr" data-es="2026 · Tesis de magíster" data-en="2026 · Master's thesis">2026 · Tesis de magíster</span></h3>
-          <p data-es="Plataforma de minería bibliométrica sobre el NASA Astrophysics Data System. Datalake de 1,24 millones de documentos en S3 consultado con Athena por partition projection, embeddings Qwen3 sobre SageMaker con GPU y jerarquía temática construida con UMAP y HDBSCAN." data-en="Bibliometric mining platform over the NASA Astrophysics Data System. A 1.24-million-document datalake on S3 queried through Athena with partition projection, Qwen3 embeddings on GPU-backed SageMaker, and a thematic hierarchy built with UMAP and HDBSCAN.">Plataforma de minería bibliométrica sobre el NASA Astrophysics Data System. Datalake de 1,24 millones de documentos en S3 consultado con Athena por partition projection, embeddings Qwen3 sobre SageMaker con GPU y jerarquía temática construida con UMAP y HDBSCAN.</p>
+          <p data-es="Plataforma de minería bibliométrica sobre el NASA Astrophysics Data System. Datalake de 1,24 millones de documentos en S3 consultado con Athena por partition projection, vocabulario normalizado al tesauro UAT con 92,8 % de cobertura, embeddings Qwen3 sobre SageMaker con GPU y jerarquía temática construida con UMAP y HDBSCAN." data-en="Bibliometric mining platform over the NASA Astrophysics Data System. A 1.24-million-document datalake on S3 queried through Athena with partition projection, vocabulary normalized to the UAT thesaurus with 92.8% coverage, Qwen3 embeddings on GPU-backed SageMaker, and a thematic hierarchy built with UMAP and HDBSCAN.">Plataforma de minería bibliométrica sobre el NASA Astrophysics Data System. Datalake de 1,24 millones de documentos en S3 consultado con Athena por partition projection, vocabulario normalizado al tesauro UAT con 92,8 % de cobertura, embeddings Qwen3 sobre SageMaker con GPU y jerarquía temática construida con UMAP y HDBSCAN.</p>
         </div>
         <div>
           <div class="metric"><b>1,24 M</b><span data-es="documentos indexados" data-en="indexed documents">documentos indexados</span></div>
@@ -373,6 +532,26 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
         </div>
       </article>
 
+    </div>
+    <div class="more">
+      <h5 data-es="Más en GitHub" data-en="More on GitHub">Más en GitHub</h5>
+      <div class="more-grid">
+        <a class="mini rv" href="https://github.com/diegoevans2-arch/Predictive-Model-of-University-Admission---Latam-CL" target="_blank" rel="noopener">
+          <b><span data-es="Admisión universitaria · Chile" data-en="University admission · Chile">Admisión universitaria · Chile</span><i>↗</i></b>
+          <p data-es="Predicción de matrícula en Chile con integración de fuentes múltiples, validación temporal y explicabilidad con SHAP. Base de un paper para IFE Conference 2027." data-en="Enrollment prediction in Chile with multi-source integration, temporal validation and SHAP explainability. Basis of a paper for IFE Conference 2027.">Predicción de matrícula en Chile con integración de fuentes múltiples, validación temporal y explicabilidad con SHAP. Base de un paper para IFE Conference 2027.</p>
+          <small>Gradient boosting · SHAP</small>
+        </a>
+        <a class="mini rv" href="https://github.com/diegoevans2-arch/Mining-the-Random---Library-of-Babel" target="_blank" rel="noopener">
+          <b><span data-es="Mining the Random" data-en="Mining the Random">Mining the Random</span><i>↗</i></b>
+          <p data-es="Minería de texto sobre la Biblioteca de Babel con modelo nulo: ninguna de 24 métricas separó el texto aleatorio de su gemelo sintético en 180 tests." data-en="Text mining over the Library of Babel with a null model: none of 24 metrics separated random text from its synthetic twin across 180 tests.">Minería de texto sobre la Biblioteca de Babel con modelo nulo: ninguna de 24 métricas separó el texto aleatorio de su gemelo sintético en 180 tests.</p>
+          <small>UMAP · HDBSCAN · NLP</small>
+        </a>
+        <a class="mini rv" href="https://github.com/diegoevans2-arch/Modelacion-del-desempeno-economico-del-cluster-turistico-de-la-Region-de-La-Araucania" target="_blank" rel="noopener">
+          <b><span data-es="Clúster turístico de La Araucanía" data-en="La Araucanía tourism cluster">Clúster turístico de La Araucanía</span><i>↗</i></b>
+          <p data-es="Colaboración en una tesis doctoral: bases de datos, pipeline de preprocesamiento y modelo de ML del índice IDEC sobre registros del SII." data-en="Collaboration on a doctoral thesis: databases, preprocessing pipeline and the ML model for the IDEC index over SII records.">Colaboración en una tesis doctoral: bases de datos, pipeline de preprocesamiento y modelo de ML del índice IDEC sobre registros del SII.</p>
+          <small>Pipeline · ML</small>
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -389,7 +568,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
     <div class="about-grid">
       <div>
         <p class="about-lede" data-es="Trabajo en la frontera entre el dato institucional y la decisión que alguien tiene que firmar." data-en="I work at the border between institutional data and the decision someone has to sign.">Trabajo en la frontera entre el dato institucional y la decisión que alguien tiene que firmar.</p>
-        <p class="about-sub" data-es="Las reglas de negocio de mis proyectos son específicas porque se construyeron contra operación real, no contra un dataset de ejemplo. Lo que se generaliza es el método: baseline explícito, validación temporal honesta e incertidumbre declarada." data-en="The business rules in my projects are specific because they were built against real operations, not an example dataset. What generalizes is the method: an explicit baseline, honest temporal validation and declared uncertainty.">Las reglas de negocio de mis proyectos son específicas porque se construyeron contra operación real, no contra un dataset de ejemplo. Lo que se generaliza es el método: baseline explícito, validación temporal honesta e incertidumbre declarada.</p>
+        <p class="about-sub" data-es="Llevo seis años trabajando con el dato de la educación superior, desde la implementación de Banner hasta los modelos que hoy sostienen la planificación universitaria. Las reglas de negocio de mis proyectos son específicas porque se construyeron contra operación real, no contra un dataset de ejemplo. Lo que se generaliza es el método: baseline explícito, validación temporal honesta e incertidumbre declarada." data-en="I have spent six years working with higher-education data, from the Banner rollout to the models that now support university planning. The business rules in my projects are specific because they were built against real operations, not an example dataset. What generalizes is the method: an explicit baseline, honest temporal validation and declared uncertainty.">Llevo seis años trabajando con el dato de la educación superior, desde la implementación de Banner hasta los modelos que hoy sostienen la planificación universitaria. Las reglas de negocio de mis proyectos son específicas porque se construyeron contra operación real, no contra un dataset de ejemplo. Lo que se generaliza es el método: baseline explícito, validación temporal honesta e incertidumbre declarada.</p>
       </div>
 
       <div class="principles">
@@ -424,21 +603,74 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
 
     <div class="tl">
       <div class="row rv">
-        <div class="when" data-es="Actualidad" data-en="Present">Actualidad</div>
+        <div class="when"><span data-es="may. 2026 — hoy" data-en="May 2026 — now">may. 2026 — hoy</span><small data-es="Actual" data-en="Current">Actual</small></div>
         <div>
-          <h4 data-es="Director de Ingeniería de Datos" data-en="Head of Data Engineering &amp; Analytics">Director de Ingeniería de Datos</h4>
-          <p class="org" data-es="Educación superior · Chile" data-en="Higher education · Chile">Educación superior · Chile</p>
-          <p data-es="Arquitectura y operación de la capa de datos institucional: integridad y estrategias de carga en migraciones, disposición del dato para las áreas que deciden, y los modelos de pronóstico que sostienen la planificación académica." data-en="Architecture and operation of the institutional data layer: integrity and load strategies in migrations, data availability for the areas that decide, and the forecasting models behind academic planning.">Arquitectura y operación de la capa de datos institucional: integridad y estrategias de carga en migraciones, disposición del dato para las áreas que deciden, y los modelos de pronóstico que sostienen la planificación académica.</p>
+          <h4 data-es="Director de Ingeniería de Datos" data-en="Head of Data Engineering">Director de Ingeniería de Datos</h4>
+          <p class="org">Universidad San Sebastián · Santiago</p>
+          <p data-es="Lidero la ingeniería y la ciencia de datos de la Dirección de Control de Gestión y Análisis Institucional: desde el Data Lake que consolida las fuentes académicas y financieras hasta los modelos de la planificación universitaria." data-en="I lead data engineering and data science for the Management Control and Institutional Analysis office: from the Data Lake that consolidates academic and financial sources to the models behind university planning.">Lidero la ingeniería y la ciencia de datos de la Dirección de Control de Gestión y Análisis Institucional: desde el Data Lake que consolida las fuentes académicas y financieras hasta los modelos de la planificación universitaria.</p>
+          <ul class="xp">
+            <li data-es="&lt;b&gt;Euribia&lt;/b&gt; · demanda de asignaturas y secciones: CatBoost sobre la corrección del naive estacional y bandas P10–P90 con predicción conforme. 10,6 % de mejora sobre el baseline." data-en="&lt;b&gt;Euribia&lt;/b&gt; · subject and section demand: CatBoost on top of the seasonal naive correction, with P10–P90 bands from conformal prediction. 10.6% improvement over the baseline."><b>Euribia</b> · demanda de asignaturas y secciones: CatBoost sobre la corrección del naive estacional y bandas P10–P90 con predicción conforme. 10,6 % de mejora sobre el baseline.</li>
+            <li data-es="&lt;b&gt;Ariadna&lt;/b&gt; · proyección de matrícula 2026–2031 por carrera, sede y nivel: torneo de 7 métodos × 3 horizontes × 5 años de backtest, con banda al 80 %." data-en="&lt;b&gt;Ariadna&lt;/b&gt; · 2026–2031 enrollment projection by program, campus and level: a tournament of 7 methods × 3 horizons × 5 years of backtest, with an 80% band."><b>Ariadna</b> · proyección de matrícula 2026–2031 por carrera, sede y nivel: torneo de 7 métodos × 3 horizontes × 5 años de backtest, con banda al 80 %.</li>
+            <li data-es="&lt;b&gt;Cirilo&lt;/b&gt; · ocupación real de salas: un pipeline de 7 etapas que explota 1,1 M filas de programación en 2,6 M sesiones sala × día × bloque." data-en="&lt;b&gt;Cirilo&lt;/b&gt; · actual room occupancy: a 7-stage pipeline that expands 1.1 M scheduling rows into 2.6 M room × day × slot sessions."><b>Cirilo</b> · ocupación real de salas: un pipeline de 7 etapas que explota 1,1 M filas de programación en 2,6 M sesiones sala × día × bloque.</li>
+            <li data-es="&lt;b&gt;Sóstrato El Arquitecto&lt;/b&gt; · integra los tres en un Monte Carlo de cuatro etapas que proyecta el uso de espacios 2027–2031 y alerta dónde la planta física no alcanza." data-en="&lt;b&gt;Sóstrato El Arquitecto&lt;/b&gt; · combines all three in a four-stage Monte Carlo that projects space usage for 2027–2031 and flags where physical capacity falls short."><b>Sóstrato El Arquitecto</b> · integra los tres en un Monte Carlo de cuatro etapas que proyecta el uso de espacios 2027–2031 y alerta dónde la planta física no alcanza.</li>
+            <li data-es="&lt;b&gt;La Célula&lt;/b&gt;, un ETL reutilizable que entrega el insumo listo para modelar, y el &lt;b&gt;Directorio de Datos&lt;/b&gt;, con un mapa interactivo del linaje del dato." data-en="&lt;b&gt;La Célula&lt;/b&gt;, a reusable ETL that delivers model-ready inputs, and the &lt;b&gt;Data Directory&lt;/b&gt;, with an interactive map of data lineage."><b>La Célula</b>, un ETL reutilizable que entrega el insumo listo para modelar, y el <b>Directorio de Datos</b>, con un mapa interactivo del linaje del dato.</li>
+            <li data-es="Más de 100 queries productivas sobre AWS Athena y Oracle/Banner, diccionario de datos maestro y migración del Data Lake con validación de integridad entre plataformas." data-en="100+ production queries on AWS Athena and Oracle/Banner, a master data dictionary and the Data Lake migration with cross-platform integrity validation.">Más de 100 queries productivas sobre AWS Athena y Oracle/Banner, diccionario de datos maestro y migración del Data Lake con validación de integridad entre plataformas.</li>
+          </ul>
         </div>
       </div>
 
       <div class="row rv">
-        <div class="when" data-es="Formación" data-en="Education">Formación</div>
+        <div class="when"><span data-es="abr. 2024 — may. 2026" data-en="Apr 2024 — May 2026">abr. 2024 — may. 2026</span><small data-es="2 años 2 meses" data-en="2 yrs 2 mos">2 años 2 meses</small></div>
         <div>
-          <h4 data-es="Magíster en Data Science" data-en="MSc in Data Science">Magíster en Data Science</h4>
-          <p class="org">Universidad San Sebastián</p>
-          <p data-es="Tesis concluida y pendiente de defensa: ADS Compass, minería bibliométrica sobre el NASA ADS." data-en="Thesis completed, awaiting defense: ADS Compass, bibliometric mining over the NASA ADS.">Tesis concluida y pendiente de defensa: ADS Compass, minería bibliométrica sobre el NASA ADS.</p>
+          <h4 data-es="Jefe de Datos y Analítica" data-en="Head of Data &amp; Analytics">Jefe de Datos y Analítica</h4>
+          <p class="org">Universidad San Sebastián · Santiago</p>
+          <p data-es="Modelado y control de los ingresos netos de tres líneas de negocio, pipelines ETL sobre AWS Athena y el tablero de Control de Gestión que unifica Banner y SAP. Proyección de demanda, evaluación financiera de programas y gestión presupuestaria Opex de unidades centrales y sedes." data-en="Modeling and control of net revenue across three business lines, ETL pipelines on AWS Athena and the management-control dashboard that unifies Banner and SAP. Demand projection, financial evaluation of programs and Opex budget management for central units and campuses.">Modelado y control de los ingresos netos de tres líneas de negocio, pipelines ETL sobre AWS Athena y el tablero de Control de Gestión que unifica Banner y SAP. Proyección de demanda, evaluación financiera de programas y gestión presupuestaria Opex de unidades centrales y sedes.</p>
         </div>
+      </div>
+
+      <div class="row rv">
+        <div class="when"><span data-es="ene. 2023 — mar. 2024" data-en="Jan 2023 — Mar 2024">ene. 2023 — mar. 2024</span><small data-es="1 año 3 meses" data-en="1 yr 3 mos">1 año 3 meses</small></div>
+        <div>
+          <h4 data-es="Jefe de Procesos Docentes Central" data-en="Head of Central Teaching Processes">Jefe de Procesos Docentes Central</h4>
+          <p class="org">Universidad San Sebastián · Santiago</p>
+          <p data-es="Líder funcional de la implementación de DarwinEd, optimización académica con machine learning, como puente entre el modelo y Banner 8. Pipelines SQL que unen planta física, programación y horas a pago; carga de contratos de más de 500 docentes por período y validación de proyecciones de ingresos sobre más de 45.000 estudiantes." data-en="Functional lead for the DarwinEd rollout, ML-based academic optimization, bridging the model and Banner 8. SQL pipelines joining facilities, scheduling and paid hours; contract loading for 500+ faculty per term and validation of revenue projections over 45,000+ students.">Líder funcional de la implementación de DarwinEd, optimización académica con machine learning, como puente entre el modelo y Banner 8. Pipelines SQL que unen planta física, programación y horas a pago; carga de contratos de más de 500 docentes por período y validación de proyecciones de ingresos sobre más de 45.000 estudiantes.</p>
+        </div>
+      </div>
+
+      <div class="row rv">
+        <div class="when"><span data-es="sept. — dic. 2022" data-en="Sep — Dec 2022">sept. — dic. 2022</span><small data-es="4 meses" data-en="4 mos">4 meses</small></div>
+        <div>
+          <h4 data-es="Ingeniero de proyecto" data-en="Project Engineer">Ingeniero de proyecto</h4>
+          <p class="org">Universidad San Sebastián · Santiago</p>
+          <p data-es="Consultas SQL de alta complejidad sobre Banner 8 para el procesamiento masivo de datos académicos, y primer contacto con DarwinEd como usuario funcional." data-en="Complex SQL over Banner 8 for bulk academic data processing, and first contact with DarwinEd as a functional user.">Consultas SQL de alta complejidad sobre Banner 8 para el procesamiento masivo de datos académicos, y primer contacto con DarwinEd como usuario funcional.</p>
+        </div>
+      </div>
+
+      <div class="row rv">
+        <div class="when"><span data-es="nov. 2020 — ene. 2022" data-en="Nov 2020 — Jan 2022">nov. 2020 — ene. 2022</span><small data-es="1 año 3 meses" data-en="1 yr 3 mos">1 año 3 meses</small></div>
+        <div>
+          <h4 data-es="Analista de Implementación ERP" data-en="ERP Implementation Analyst">Analista de Implementación ERP</h4>
+          <p class="org">Universidad Autónoma de Chile · Temuco</p>
+          <p data-es="Implementación de Banner 9 en el ciclo académico completo: más de 15 módulos configurados, auditoría de la migración desde el sistema legado, libros de pruebas integrales y el DATABLOCK de Avance Curricular. Antes, práctica profesional en el mismo proyecto (may.–ago. 2020)." data-en="Banner 9 rollout across the full academic cycle: 15+ modules configured, audit of the migration from the legacy system, end-to-end test books and the Curriculum Progress DATABLOCK. Before that, an internship on the same project (May–Aug 2020).">Implementación de Banner 9 en el ciclo académico completo: más de 15 módulos configurados, auditoría de la migración desde el sistema legado, libros de pruebas integrales y el DATABLOCK de Avance Curricular. Antes, práctica profesional en el mismo proyecto (may.–ago. 2020).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="creds">
+      <div class="cr">
+        <h5 data-es="Formación" data-en="Education">Formación</h5>
+        <ul>
+          <li><b data-es="Magíster en Data Science" data-en="MSc in Data Science">Magíster en Data Science</b><span data-es="Universidad San Sebastián · tesis ADS Compass" data-en="Universidad San Sebastián · ADS Compass thesis">Universidad San Sebastián · tesis ADS Compass</span><time data-es="2025 — 2026" data-en="2025 — 2026">2025 — 2026</time></li>
+          <li><b data-es="Ingeniería Civil Industrial" data-en="Industrial Engineering">Ingeniería Civil Industrial</b><span data-es="Universidad Autónoma de Chile" data-en="Universidad Autónoma de Chile">Universidad Autónoma de Chile</span><time data-es="2015 — 2020" data-en="2015 — 2020">2015 — 2020</time></li>
+        </ul>
+      </div>
+      <div class="cr">
+        <h5 data-es="Certificaciones" data-en="Certifications">Certificaciones</h5>
+        <ul>
+          <li><a href="https://www.coursera.org/account/accomplishments/verify/E04RTAK8ODCP" target="_blank" rel="noopener"><b>Retrieval Augmented Generation (RAG)</b> <i aria-hidden="true">↗</i></a><span>DeepLearning.AI</span><time data-es="jul. 2026" data-en="Jul 2026">jul. 2026</time></li>
+          <li><a href="https://www.coursera.org/account/accomplishments/records/T83NTCTSTJG1" target="_blank" rel="noopener"><b>Generative AI: Prompt Engineering</b> <i aria-hidden="true">↗</i></a><span>IBM</span><time data-es="jun. 2026" data-en="Jun 2026">jun. 2026</time></li>
+          <li><a href="https://www.credly.com/badges/3e3f8495-557a-4041-b986-a922362d847b/public_url" target="_blank" rel="noopener"><b>AWS Academy Graduate — Data Engineering</b> <i aria-hidden="true">↗</i></a><span>Amazon Web Services</span><time data-es="may. 2026" data-en="May 2026">may. 2026</time></li>
+        </ul>
       </div>
     </div>
 
@@ -463,6 +695,10 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
         <h5 data-es="Entrega" data-en="Delivery">Entrega</h5>
         <ul><li>Plotly</li><li>Dash</li><li>Hugging Face Spaces</li><li>Git</li></ul>
       </div>
+      <div class="st">
+        <h5 data-es="Sistemas institucionales" data-en="Enterprise systems">Sistemas institucionales</h5>
+        <ul><li>Banner 8 · 9</li><li>Oracle</li><li>SAP</li></ul>
+      </div>
     </div>
   </div>
 </section>
@@ -478,7 +714,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
         <span class="ic">@</span>
         <span><b data-es="Correo" data-en="Email">Correo</b><small>diego.evans02@outlook.com</small></span>
       </a>
-      <a class="link-card" href="https://www.linkedin.com/in/diego-evans-perez-paz-961738403/" target="_blank" rel="noopener">
+      <a class="link-card" href="https://www.linkedin.com/in/diego-evans-perez-paz/" target="_blank" rel="noopener">
         <span class="ic">in</span>
         <span><b>LinkedIn</b><small>diego-evans-perez-paz</small></span>
       </a>
@@ -494,7 +730,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
 <div class="wrap">
   <footer>
     <span class="lab">© <span id="yr">2026</span> Diego Evans Pérez Paz</span>
-    <span class="lab" data-es="Hecho con HTML, CSS y nada más" data-en="Built with HTML, CSS and nothing else">Hecho con HTML, CSS y nada más</span>
+    <span class="lab" data-es="Del dato a la decisión" data-en="From data to decision">Del dato a la decisión</span>
   </footer>
 </div>
 
@@ -511,6 +747,22 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
   var nodes = document.querySelectorAll('[data-es][data-en]');
   var btns  = document.querySelectorAll('.lang button');
 
+  var themeBtn = document.getElementById('themeBtn'), metaTheme = document.querySelector('meta[name="theme-color"]');
+  function theme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function syncTheme(){
+    var light = theme() === 'light', en = document.documentElement.lang === 'en';
+    themeBtn.setAttribute('aria-label', light ? (en ? 'Switch to dark mode' : 'Cambiar a modo oscuro') : (en ? 'Switch to light mode' : 'Cambiar a modo claro'));
+    themeBtn.title = themeBtn.getAttribute('aria-label');
+    if (metaTheme) metaTheme.setAttribute('content', light ? '#f6f4f1' : '#09090a');
+  }
+  themeBtn.addEventListener('click', function(){
+    var t = theme() === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch(e){}
+    syncTheme();
+    if (atlas) atlas.retheme();
+  });
+
   function setLang(lang){
     document.documentElement.lang = lang;
     for (var i=0;i<nodes.length;i++){
@@ -521,6 +773,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
       btns[j].setAttribute('aria-pressed', String(btns[j].getAttribute('data-lang') === lang));
     }
     try { localStorage.setItem('lang', lang); } catch(e){}
+    syncTheme();
   }
 
   var saved = null;
@@ -529,81 +782,543 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
     saved = (navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
   }
 
-  /* ---------- point cloud ---------- */
-  var cv = document.getElementById('cloud');
-  var ctx = cv.getContext('2d');
-  var N = 420, K = 5, pts = [], running = !reduce, raf = null, ang = 0, dpr = 1;
-  var btn = document.getElementById('cloudBtn');
-
-  function rnd(){ return (Math.random()+Math.random()+Math.random()-1.5)/1.5; }
-
-  (function build(){
-    var centers = [];
-    for (var c=0;c<K;c++){
-      var t = c/K*Math.PI*2;
-      centers.push([Math.cos(t)*0.52, (c%2?1:-1)*0.30 + rnd()*0.10, Math.sin(t)*0.52]);
+  /* ---------- atlas de proyectos ---------- */
+  var atlas = (function(){
+    var GH = 'https://github.com/diegoevans2-arch/';
+    var FAM = {
+      prod: { c:'#e99abd', cd:'#e99abd', cl:'#c2457e', es:'Productos de datos', en:'Data products',    ses:'Productos',    sen:'Products' },
+      nlp:  { c:'#aaa5f6', cd:'#aaa5f6', cl:'#6559d6', es:'Lenguaje natural',   en:'Natural language', ses:'Lenguaje',     sen:'Language' },
+      viz:  { c:'#86d4c4', cd:'#86d4c4', cl:'#23927b', es:'Analítica',          en:'Analytics',        ses:'Analítica',    sen:'Analytics' },
+      know: { c:'#e6c48e', cd:'#e6c48e', cl:'#b07a1f', es:'Conocimiento',       en:'Knowledge',        ses:'Conocimiento', sen:'Knowledge' }
+    };
+    var CON = {
+      conformal:{ es:'Predicción conforme', en:'Conformal prediction' },
+      walk:     { es:'Walk-forward', en:'Walk-forward' },
+      mc:       { es:'Monte Carlo', en:'Monte Carlo' },
+      gbm:      { es:'Gradient boosting', en:'Gradient boosting' },
+      edu:      { es:'Educación superior', en:'Higher education' },
+      viz:      { es:'Visualización', en:'Data visualization' },
+      shap:     { es:'SHAP · explicabilidad', en:'SHAP · explainability' },
+      cl:       { es:'Chile', en:'Chile' },
+      rag:      { es:'RAG · embeddings', en:'RAG · embeddings' },
+      clu:      { es:'UMAP · HDBSCAN', en:'UMAP · HDBSCAN' },
+      nlp:      { es:'Minería de texto', en:'Text mining' },
+      pipe:     { es:'Pipelines de datos', en:'Data pipelines' },
+      llm:      { es:'LLM · agentes', en:'LLM · agents' }
+    };
+    var REPOS = [
+      { id:'euribia', n:'Euribia', f:'prod', r:'Euribia---ML-Model', k:['conformal','walk','gbm','edu'],
+        es:'Forecasting de demanda de asignaturas sobre ERP Banner: CatBoost sobre el naive estacional, validación walk-forward y bandas calibradas con predicción conforme.',
+        en:'Course demand forecasting on Banner ERP: CatBoost over a seasonal-naive baseline, walk-forward validation and intervals calibrated with conformal prediction.' },
+      { id:'sostrato', n:'Sóstrato El Arquitecto', f:'prod', r:'sostrato-el-arquitecto', k:['mc','conformal','walk','edu','viz','pipe'],
+        es:'Proyección de ocupación de salas y laboratorios 2027-2031: simulación Monte Carlo, predicción conforme y validación walk-forward, sobre datos anonimizados.',
+        en:'Room and laboratory occupancy projection for 2027-2031: Monte Carlo simulation, conformal prediction and walk-forward validation, on anonymized data.' },
+      { id:'admision', n:'Admisión · Chile', ne:'Admission · Chile', f:'prod', r:'Predictive-Model-of-University-Admission---Latam-CL', k:['gbm','shap','edu','cl'],
+        es:'Predicción de matrícula universitaria en Chile: integración de fuentes múltiples, validación temporal y explicabilidad con SHAP.',
+        en:'University enrollment prediction in Chile: multi-source integration, temporal validation and explainability with SHAP.' },
+      { id:'astroforge', n:'AstroForge', f:'nlp', r:'astroforge-embedding-factory', k:['rag','nlp'],
+        es:'La fase de indexación de un sistema RAG construida como artefacto medible: cada etapa expone sus métricas. Inferencia íntegra en el navegador.',
+        en:'The indexing stage of a RAG system built as a measurable artifact: every step exposes its metrics. Inference runs entirely in the browser.' },
+      { id:'ads', n:'ADS Compass', f:'nlp', r:null, k:['rag','clu','nlp','pipe'],
+        es:'Minería bibliométrica sobre el NASA Astrophysics Data System: datalake de 1,24 millones de documentos en S3 con Athena, embeddings en SageMaker y jerarquía temática con UMAP y HDBSCAN.',
+        en:'Bibliometric mining over the NASA Astrophysics Data System: a 1.24-million-document datalake on S3 with Athena, embeddings on SageMaker and a thematic hierarchy built with UMAP and HDBSCAN.' },
+      { id:'mining', n:'Mining the Random', f:'nlp', r:'Mining-the-Random---Library-of-Babel', k:['nlp','clu'],
+        es:'Minería de texto en busca de sesgos dentro del azar: UMAP, HDBSCAN y pruebas estadísticas, con los resultados negativos reportados.',
+        en:'Text mining in search of bias within randomness: UMAP, HDBSCAN and statistical testing, with negative results reported.' },
+      { id:'heatmap', n:'OA Heat Map', f:'viz', r:'OA-Heat-Map-University', k:['viz','edu'],
+        es:'Análisis de ocupación de infraestructura académica por sede, edificio y rango de capacidad, con filtros dinámicos y exportación a CSV. Plotly Dash.',
+        en:'Academic infrastructure occupancy analysis by campus, building and capacity range, with dynamic filters and CSV export. Plotly Dash.' },
+      { id:'araucania', n:'La Araucanía', f:'viz', r:'Modelacion-del-desempeno-economico-del-cluster-turistico-de-la-Region-de-La-Araucania', k:['pipe','cl'],
+        es:'Desempeño económico del clúster turístico regional (índice IDEC): pipeline raw → processed → final sobre registros del SII y modelo de ML desplegado.',
+        en:'Economic performance of the regional tourism cluster (IDEC index): a raw → processed → final pipeline over SII records and a deployed ML model.' },
+      { id:'master', n:'Master Data', f:'know', r:'Data-Science---Master-Data', k:['rag','llm'],
+        es:'Base de conocimiento en Markdown: guías maestras de Data Science y de RAG. Vault de Obsidian para referencia y estudio continuo.',
+        en:'A Markdown knowledge base: master guides on Data Science and RAG. An Obsidian vault for reference and continuous study.' },
+      { id:'egipcio', n:'El Egipcio', f:'know', r:'Agent-El-Egipcio-I', k:['llm'],
+        es:'Asistente impulsado por IA para gestión de proyectos y automatización de flujos de trabajo.',
+        en:'AI-powered assistant for project management and workflow automation.' }
+    ];
+    var INK = '#f3f1f2', ACC = '#e99abd', BG = '9,9,10', LIGHT = false;
+    function palette(){
+      LIGHT = document.documentElement.getAttribute('data-theme') === 'light';
+      INK = LIGHT ? '#151315' : '#f3f1f2'; ACC = LIGHT ? '#b23a72' : '#e99abd'; BG = LIGHT ? '250,248,245' : '9,9,10';
+      Object.keys(FAM).forEach(function(f){ FAM[f].c = LIGHT ? FAM[f].cl : FAM[f].cd; sprites[f] = sprite(FAM[f].c); });
+      sprites.con = sprite(INK);
     }
-    for (var i=0;i<N;i++){
-      var ce = centers[i % K];
-      pts.push({ x: ce[0]+rnd()*0.26, y: ce[1]+rnd()*0.22, z: ce[2]+rnd()*0.26, c: i % K });
+    var cv = document.getElementById('atlas'), g = cv.getContext('2d');
+    var wrap = document.getElementById('atWrap'), panel = document.getElementById('atPanel');
+    var hint = document.getElementById('atHint'), legend = document.getElementById('atLegend'), tip = document.getElementById('atTip');
+    var W = 1, H = 1, dpr = 1, fit = 1, ox = 0, oy = 0;
+    var yaw = .55, pitch = -.34, grow = reduce ? 1 : 0;
+    var running = !reduce, inView = true, raf = null, tPrev = 0, clock = 0;
+    var nodes = [], edges = [], nb = new Map(), stars = [], sprites = {};
+    var sel = null, hov = null, fam = null, drag = null;
+    var zoom = 1, zoomT = 1, ZMIN = .5, ZMAX = 3, mode = 'atlas', PITCH = { atlas:-.34, esfera:-.22, capas:-.5 }, pitchT = null;
+    var seed = 11;
+
+    function rand(){ seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; }
+    function lang(){ return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+    function rgba(hex, a){ var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+    function color(n){ return n.t === 'repo' ? FAM[n.f].c : INK; }
+    function name(n){ var L = lang(); return n.t === 'repo' ? (L === 'en' && n.d.ne ? n.d.ne : n.d.n) : n.d[L]; }
+    function visible(){ return inView && !document.hidden; }
+    function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function sprite(hex){
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      r.addColorStop(0, rgba(hex, .6)); r.addColorStop(.25, rgba(hex, .2)); r.addColorStop(1, rgba(hex, 0));
+      x.fillStyle = r; x.fillRect(0, 0, 64, 64); return c;
     }
+
+    palette();
+
+    /* grafo: cada repo en su constelación, cada concepto entre los repos que lo usan */
+    (function build(){
+      var keys = Object.keys(FAM), centers = {};
+      keys.forEach(function(f, i){
+        var a = i / keys.length * Math.PI * 2 + .6;
+        centers[f] = [Math.cos(a) * 240, i % 2 ? 115 : -115, Math.sin(a) * 240];
+      });
+      REPOS.forEach(function(r){
+        var c = centers[r.f];
+        nodes.push({ t:'repo', d:r, f:r.f, x:c[0] + (rand() - .5) * 70, y:c[1] + (rand() - .5) * 70, z:c[2] + (rand() - .5) * 70 });
+      });
+      var repos = nodes.slice();
+      Object.keys(CON).forEach(function(k){
+        var rs = repos.filter(function(n){ return n.d.k.indexOf(k) >= 0; });
+        var m = [0, 0, 0];
+        rs.forEach(function(r){ m[0] += r.x; m[1] += r.y; m[2] += r.z; });
+        var c = { t:'con', id:k, d:CON[k], f:null,
+          x:m[0] / rs.length * .75 + (rand() - .5) * 50, y:m[1] / rs.length * .75 + (rand() - .5) * 50, z:m[2] / rs.length * .75 + (rand() - .5) * 50 };
+        nodes.push(c);
+        rs.forEach(function(r){ edges.push({ a:c, b:r, ph:rand(), v:.00012 + rand() * .0001 }); });
+      });
+      nodes.forEach(function(n){ nb.set(n, []); n.vx = n.vy = n.vz = 0; n.ph = rand() * 6.283; });
+      edges.forEach(function(e){ nb.get(e.a).push(e.b); nb.get(e.b).push(e.a); });
+
+      var IT = 300, i, j;
+      for (var it = 0; it < IT; it++){
+        var al = 1 - it / IT;
+        for (i = 0; i < nodes.length; i++){
+          var a = nodes[i];
+          for (j = i + 1; j < nodes.length; j++){
+            var b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+            var d2 = Math.max(1, dx * dx + dy * dy + dz * dz);
+            if (d2 > 160000) continue;
+            var d = Math.sqrt(d2), f = (a.t === 'repo' && b.t === 'repo' ? 9000 : 2600) / d2;
+            dx /= d; dy /= d; dz /= d;
+            a.vx -= dx * f; a.vy -= dy * f; a.vz -= dz * f;
+            b.vx += dx * f; b.vy += dy * f; b.vz += dz * f;
+          }
+        }
+        edges.forEach(function(e){
+          var dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, dz = e.b.z - e.a.z;
+          var d = Math.sqrt(dx * dx + dy * dy + dz * dz) || .01, f = (d - 64) * .045 / d;
+          e.a.vx += dx * f; e.a.vy += dy * f; e.a.vz += dz * f;
+          e.b.vx -= dx * f; e.b.vy -= dy * f; e.b.vz -= dz * f;
+        });
+        nodes.forEach(function(n){
+          if (n.t === 'repo'){ var c = centers[n.f]; n.vx += (c[0] - n.x) * .03; n.vy += (c[1] - n.y) * .03; n.vz += (c[2] - n.z) * .03; }
+          else { n.vx -= n.x * .003; n.vy -= n.y * .003; n.vz -= n.z * .003; }
+          n.vx *= .6; n.vy *= .6; n.vz *= .6;
+          n.x += n.vx * al; n.y += n.vy * al; n.z += n.vz * al;
+        });
+      }
+      var m = [0, 0, 0], R = 1;
+      nodes.forEach(function(n){ m[0] += n.x / nodes.length; m[1] += n.y / nodes.length; m[2] += n.z / nodes.length; });
+      nodes.forEach(function(n){ n.x -= m[0]; n.y -= m[1]; n.z -= m[2]; R = Math.max(R, Math.hypot(n.x, n.y, n.z)); });
+      var s = 238 / R;
+      nodes.forEach(function(n){ n.tx = n.x * s; n.ty = n.y * s; n.tz = n.z * s; n.p = { atlas:[n.tx, n.ty, n.tz] }; });
+      // cada concepto pertenece a la familia de la mayoría de sus proyectos
+      var ORD = Object.keys(FAM), AUR = Math.PI * (3 - Math.sqrt(5));
+      nodes.forEach(function(n){
+        if (n.t === 'repo'){ n.lf = n.f; return; }
+        var cnt = {};
+        nb.get(n).forEach(function(r){ cnt[r.f] = (cnt[r.f] || 0) + 1; });
+        n.lf = ORD.slice().sort(function(a, b){ return (cnt[b] || 0) - (cnt[a] || 0); })[0];
+      });
+      var rank = function(a, b){
+        return ORD.indexOf(a.lf) - ORD.indexOf(b.lf) || (a.t === b.t ? 0 : a.t === 'repo' ? -1 : 1) || nb.get(b).length - nb.get(a).length;
+      };
+      // Esfera: Fibonacci ordenada por familia, cada constelación es una franja de latitud
+      var ord = nodes.slice().sort(rank), N = ord.length, SR = 172;
+      ord.forEach(function(n, i){
+        var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), th = i * AUR;
+        n.p.esfera = [Math.cos(th) * r * SR, -y * SR, Math.sin(th) * r * SR];
+      });
+      // Capas: una familia por plano, los más conectados al centro
+      ORD.forEach(function(f, k){
+        var capa = nodes.filter(function(n){ return n.lf === f; }).sort(rank);
+        var y = (k - (ORD.length - 1) / 2) * 84 + 22;
+        capa.forEach(function(n, j){
+          var rr = 40 * Math.sqrt(j + .5), th = j * AUR + k;
+          n.p.capas = [Math.cos(th) * rr, y, Math.sin(th) * rr];
+        });
+      });
+      for (i = 0; i < 80; i++) stars.push({ x:rand(), y:rand(), a:.08 + rand() * .32, p:.2 + rand() * .8, v:.0006 + rand() * .0016, ph:rand() * 6.283 });
+    })();
+
+    function resize(){
+      var r = wrap.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      fit = Math.min(W, H) / (W < 420 ? 490 : 430);
+    }
+    function project(n, s){
+      var x = n.tx * s, y = n.ty * s, z = n.tz * s;
+      var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var X = x * cy - z * sy, Z = x * sy + z * cy;
+      var Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+      var k = 640 / (640 + Z);
+      n.sx = W / 2 + ox + X * k * fit * zoom; n.sy = H / 2 + oy + Y * k * fit * zoom; n.z = Z; n.k = k;
+    }
+    function dep(n){ return Math.max(.3, Math.min(1, 1 - (n.z + 220) / 440 * .7)); }
+    function isNb(a, b){ return nb.get(a).indexOf(b) >= 0; }
+    function inFam(n){ return n.t === 'repo' ? n.f === fam : nb.get(n).some(function(r){ return r.f === fam; }); }
+    function foc(n){
+      if (sel) return n === sel ? 2 : isNb(sel, n) ? 1.5 : 0;
+      if (fam) return inFam(n) ? (n.t === 'repo' ? 1.6 : 1.2) : 0;
+      if (hov) return n === hov ? 2 : isNb(hov, n) ? 1.5 : .45;
+      return 1;
+    }
+    function focE(e){
+      var c = sel || hov;
+      if (c) return e.a === c || e.b === c ? 2 : sel ? 0 : .4;
+      if (fam) return e.b.f === fam ? 1.2 : 0;
+      return 1;
+    }
+
+    function draw(){
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      var s = 1 - Math.pow(1 - grow, 3), i;
+      for (i = 0; i < stars.length; i++){
+        var st = stars[i];
+        var x = ((st.x * W + yaw * st.p * 60) % W + W) % W, y = ((st.y * H + pitch * st.p * 50) % H + H) % H;
+        g.fillStyle = rgba(INK, (st.a * (LIGHT ? .55 : 1) * (.6 + .4 * Math.sin(clock * st.v + st.ph))).toFixed(3));
+        g.fillRect(x, y, 1, 1);
+      }
+      nodes.forEach(function(n){ project(n, s); });
+
+      g.lineCap = 'round';
+      edges.forEach(function(e){
+        var fa = focE(e), pr = (dep(e.a) + dep(e.b)) / 2;
+        var al = (fa === 0 ? .025 : fa < 1 ? .06 : fa < 2 ? .17 : .75) * pr;
+        var lg = g.createLinearGradient(e.a.sx, e.a.sy, e.b.sx, e.b.sy);
+        lg.addColorStop(0, rgba(INK, al * .8)); lg.addColorStop(1, rgba(color(e.b), al));
+        g.strokeStyle = lg; g.lineWidth = fa >= 2 ? 1.3 : .8;
+        g.beginPath(); g.moveTo(e.a.sx, e.a.sy); g.lineTo(e.b.sx, e.b.sy); g.stroke();
+      });
+
+      g.globalCompositeOperation = LIGHT ? 'source-over' : 'lighter';
+      edges.forEach(function(e){
+        var fa = focE(e);
+        if (fa < 1) return;
+        var n = fa >= 2 ? 3 : 1, sp = fa >= 2 ? 2.2 : 1;
+        for (var k = 0; k < n; k++){
+          var t = (clock * e.v * sp + e.ph + k / n) % 1;
+          var x = e.a.sx + (e.b.sx - e.a.sx) * t, y = e.a.sy + (e.b.sy - e.a.sy) * t;
+          var pr = dep(e.a) * (1 - t) + dep(e.b) * t;
+          var r = (fa >= 2 ? 1.9 : 1.2) * Math.min(1.5, Math.max(.6, e.a.k));
+          g.fillStyle = rgba(t < .5 ? INK : color(e.b), ((fa >= 2 ? .9 : .55) * pr * Math.sin(Math.PI * t)).toFixed(3));
+          g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+        }
+      });
+      g.globalCompositeOperation = 'source-over';
+
+      nodes.slice().sort(function(a, b){ return b.z - a.z; }).forEach(function(n){
+        var f = foc(n), pr = dep(n), repo = n.t === 'repo', deg = nb.get(n).length;
+        var base = repo ? 4.4 + deg * .45 : 1.8 + deg * .55;
+        var r = base * n.k * Math.max(.7, fit) * (f >= 2 ? 1.3 : f >= 1.5 ? 1.12 : 1) * (1 + .06 * Math.sin(clock * .002 + n.ph));
+        n.r = r;
+        g.globalAlpha = (f === 0 ? .14 : f < 1 ? .5 : 1) * (.35 + .65 * pr);
+        var gl = r * (repo ? (f >= 2 ? 7 : 5.5) : 4);
+        g.drawImage(repo ? sprites[n.f] : sprites.con, n.sx - gl, n.sy - gl, gl * 2, gl * 2);
+        if (repo){
+          g.fillStyle = color(n); g.beginPath(); g.arc(n.sx, n.sy, r, 0, 6.283); g.fill();
+          g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(n.sx, n.sy, r * .42, 0, 6.283); g.fill();
+          if (!n.d.r){
+            g.setLineDash([2, 3]); g.strokeStyle = rgba(color(n), .8); g.lineWidth = 1;
+            g.beginPath(); g.arc(n.sx, n.sy, r + 4, 0, 6.283); g.stroke(); g.setLineDash([]);
+          }
+        } else {
+          g.strokeStyle = rgba(INK, .7); g.lineWidth = 1;
+          g.beginPath(); g.arc(n.sx, n.sy, r, 0, 6.283); g.stroke();
+          g.fillStyle = INK; g.beginPath(); g.arc(n.sx, n.sy, r * .4, 0, 6.283); g.fill();
+        }
+        if (n === sel){
+          g.globalAlpha = .9; g.strokeStyle = ACC; g.lineWidth = 1.4;
+          g.beginPath(); g.arc(n.sx, n.sy, r + 6 + 2 * Math.sin(clock * .004), 0, 6.283); g.stroke();
+        }
+      });
+      g.globalAlpha = 1;
+      labels();
+      place();
+    }
+
+    // tarjeta y tooltip junto al nodo, dentro del lienzo
+    function anchor(box, n, pad){
+      var bw = box.offsetWidth, bh = box.offsetHeight, gap = (n.r || 6) + pad, x = n.sx + gap, y = n.sy - bh / 2;
+      if (x + bw > W - 6) x = n.sx - gap - bw;
+      if (x < 6){
+        x = Math.max(6, Math.min(W - bw - 6, n.sx - bw / 2));
+        y = n.sy + gap + bh < H - 6 ? n.sy + gap : n.sy - gap - bh;
+      }
+      box.style.left = Math.round(x) + 'px';
+      box.style.top = Math.round(Math.max(6, Math.min(H - bh - 6, y))) + 'px';
+    }
+    function place(){
+      if (sel && !panel.hidden && window.innerWidth > 560) anchor(panel, sel, 16);
+      var t = hov && hov !== sel && !drag ? hov : null;
+      if (t !== tip._n){
+        tip._n = t; tip.textContent = '';
+        if (t){
+          var L = lang();
+          tip.appendChild(el('b', null, name(t)));
+          if (t.t === 'repo'){
+            tip.appendChild(el('span', null, t.d[L]));
+            tip.appendChild(el('small', null, t.d.r ? (L === 'en' ? 'Click for details' : 'Clic para ver más') : (L === 'en' ? 'Private repository' : 'Repositorio privado')));
+          } else {
+            var q = nb.get(t).length;
+            tip.appendChild(el('small', null, L === 'en' ? q + (q === 1 ? ' project' : ' projects') : q + (q === 1 ? ' proyecto' : ' proyectos')));
+          }
+        }
+        tip.hidden = !t;
+      }
+      if (t) anchor(tip, t, 12);
+    }
+
+    // etiquetas por prioridad, sin superposición
+    function labels(){
+      var forced = [];
+      if (hov) forced.push(hov);
+      if (sel){ forced.push(sel); nb.get(sel).forEach(function(n){ forced.push(n); }); }
+      var small = fit < .75;
+      var cand = nodes.filter(function(n){
+        if (forced.indexOf(n) >= 0) return true;
+        if (foc(n) === 0) return false;
+        return n.t === 'repo' || !small;
+      });
+      var imp = function(n){ return (forced.indexOf(n) >= 0 ? 1000 : 0) + (n.t === 'repo' ? 100 : 0) + dep(n) * 20; };
+      cand.sort(function(a, b){ return imp(b) - imp(a); });
+      var boxes = [];
+      g.textBaseline = 'middle'; g.shadowColor = 'rgba(' + BG + ',.95)'; g.shadowBlur = 6;
+      cand.forEach(function(n){
+        var repo = n.t === 'repo', forc = forced.indexOf(n) >= 0;
+        g.font = repo ? '600 12px Inter, system-ui, sans-serif' : '400 10px "JetBrains Mono", ui-monospace, monospace';
+        var txt = name(n), w = g.measureText(txt).width;
+        // derecha, izquierda, arriba, abajo: la primera que no choque ni salga del lienzo
+        var gap = n.r + 6, spots = [[n.sx + gap, n.sy], [n.sx - gap - w, n.sy], [n.sx - w / 2, n.sy - gap - 4], [n.sx - w / 2, n.sy + gap + 4]];
+        var x, y, b = null;
+        for (var s = 0; s < spots.length && !b; s++){
+          x = spots[s][0]; y = spots[s][1];
+          var c = [x - 3, y - 8, x + w + 3, y + 8], ok = x > 2 && x + w < W - 2 && y > 8 && y < H - 8;
+          for (var i = 0; ok && i < boxes.length; i++){ var o = boxes[i]; if (o[0] < c[2] && c[0] < o[2] && o[1] < c[3] && c[1] < o[3]) ok = false; }
+          if (ok) b = c;
+        }
+        if (!b) return;
+        boxes.push(b);
+        g.globalAlpha = forc ? 1 : repo ? .55 + .45 * dep(n) : .3 + .35 * dep(n);
+        g.fillStyle = INK;
+        g.fillText(txt, x, y);
+      });
+      g.shadowBlur = 0; g.globalAlpha = 1;
+    }
+
+    function frame(now){
+      var dt = Math.min(64, tPrev ? now - tPrev : 16); tPrev = now;
+      if (running){ clock += dt; if (!drag && !sel) yaw += dt * .00006; }
+      if (grow < 1) grow = Math.min(1, grow + dt / 1400);
+      var em = reduce ? 1 : 1 - Math.pow(.92, dt / 16.7), morph = false;
+      nodes.forEach(function(n){
+        var t = n.p[mode], d = Math.abs(t[0] - n.tx) + Math.abs(t[1] - n.ty) + Math.abs(t[2] - n.tz);
+        if (d > .05){ morph = true; n.tx += (t[0] - n.tx) * em; n.ty += (t[1] - n.ty) * em; n.tz += (t[2] - n.tz) * em; }
+      });
+      var zoomE = Math.abs(zoomT - zoom) > .002;
+      zoom = zoomE && !reduce ? zoom + (zoomT - zoom) * (1 - Math.pow(.88, dt / 16.7)) : zoomT;
+      if (pitchT !== null && !drag){
+        pitch += (pitchT - pitch) * (reduce ? 1 : 1 - Math.pow(.95, dt / 16.7));
+        if (Math.abs(pitchT - pitch) < .001) pitchT = null;
+      }
+      // en móvil la tarjeta va abajo y el grafo sube
+      var wide = window.innerWidth > 560, e = 1 - Math.pow(.9, dt / 16.7);
+      var oxT = 0, oyT = sel && !wide ? -H * .27 : 0;
+      ox += (oxT - ox) * e; oy += (oyT - oy) * e;
+      var easing = Math.abs(oxT - ox) + Math.abs(oyT - oy) > .5;
+      draw();
+      if (visible() && (running || drag || grow < 1 || easing || morph || zoomE || pitchT !== null)) raf = requestAnimationFrame(frame);
+      else { raf = null; tPrev = 0; }
+    }
+    function kick(){ if (raf === null && visible()){ tPrev = 0; raf = requestAnimationFrame(frame); } }
+
+    function pick(ev){
+      var rc = cv.getBoundingClientRect(), x = ev.clientX - rc.left, y = ev.clientY - rc.top, best = null, bz = Infinity;
+      nodes.forEach(function(n){
+        var rr = Math.max(11, (n.r || 4) * 2), d = (n.sx - x) * (n.sx - x) + (n.sy - y) * (n.sy - y);
+        if (d < rr * rr && n.z < bz){ bz = n.z; best = n; }
+      });
+      return best;
+    }
+
+    function select(n){
+      sel = n || null;
+      if (sel && fam){ fam = null; renderLegend(); }
+      renderPanel(); kick();
+    }
+
+    function renderPanel(){
+      var L = lang();
+      panel.textContent = '';
+      if (!sel){ panel.hidden = true; return; }
+      var x = el('button', 'at-x', '×');
+      x.type = 'button'; x.setAttribute('aria-label', L === 'en' ? 'Close' : 'Cerrar');
+      x.addEventListener('click', function(){ select(null); });
+      panel.appendChild(x);
+      var repo = sel.t === 'repo', box = el(repo && sel.d.r ? 'a' : 'div', repo ? 'at-card' : null);
+      var fm = el('span', 'at-fam'), dot = el('i');
+      dot.style.background = dot.style.color = color(sel);
+      fm.appendChild(dot);
+      fm.appendChild(document.createTextNode(repo ? FAM[sel.f][L] : (L === 'en' ? 'Concept' : 'Concepto')));
+      box.appendChild(fm);
+      box.appendChild(el('h3', null, name(sel)));
+      panel.appendChild(box);
+      if (repo){
+        box.appendChild(el('p', null, sel.d[L]));
+        if (sel.d.r){
+          box.href = GH + sel.d.r; box.target = '_blank'; box.rel = 'noopener';
+          box.appendChild(el('span', 'at-go', (L === 'en' ? 'Open on GitHub' : 'Abrir en GitHub') + ' ↗'));
+        } else box.appendChild(el('span', 'at-priv', L === 'en' ? 'Private repository' : 'Repositorio privado'));
+      } else {
+        var rs = nb.get(sel), q = rs.length;
+        panel.appendChild(el('p', null, L === 'en' ? 'Present in ' + q + (q === 1 ? ' project' : ' projects') : 'Presente en ' + q + (q === 1 ? ' proyecto' : ' proyectos')));
+        var ul = el('ul', 'at-list');
+        rs.forEach(function(r){
+          var li = el('li'), b = el('button', 'at-item'), i = el('i');
+          b.type = 'button'; i.style.background = i.style.color = color(r);
+          b.appendChild(i); b.appendChild(document.createTextNode(name(r)));
+          b.appendChild(el('small', null, r.d.r ? 'GitHub' : (L === 'en' ? 'private' : 'privado')));
+          b.addEventListener('click', function(){ select(r); });
+          li.appendChild(b); ul.appendChild(li);
+        });
+        panel.appendChild(ul);
+      }
+      panel.hidden = false;
+      place();
+    }
+
+    function renderLegend(){
+      var L = lang();
+      legend.textContent = '';
+      Object.keys(FAM).forEach(function(f){
+        var b = el('button', 'at-leg'), i = el('i');
+        b.type = 'button'; b.setAttribute('aria-pressed', String(fam === f));
+        i.style.background = i.style.color = FAM[f].c;
+        b.appendChild(i); b.appendChild(document.createTextNode(FAM[f]['s' + L]));
+        b.addEventListener('click', function(){
+          fam = fam === f ? null : f;
+          if (fam && sel){ sel = null; renderPanel(); }
+          renderLegend(); kick();
+        });
+        legend.appendChild(b);
+      });
+    }
+
+    var modeBtns = document.querySelectorAll('#atModes [data-mode]');
+    Array.prototype.forEach.call(modeBtns, function(b){
+      b.addEventListener('click', function(){
+        mode = b.getAttribute('data-mode'); pitchT = PITCH[mode]; hint.classList.add('gone');
+        Array.prototype.forEach.call(modeBtns, function(o){ o.setAttribute('aria-pressed', String(o === b)); });
+        kick();
+      });
+    });
+
+    var zIn = document.getElementById('atZoomIn'), zOut = document.getElementById('atZoomOut'), zVal = document.getElementById('atZoomVal');
+    function setZoom(z){
+      zoomT = Math.max(ZMIN, Math.min(ZMAX, z));
+      zVal.textContent = Math.round(zoomT * 100) + '%';
+      zIn.disabled = zoomT >= ZMAX - 1e-6; zOut.disabled = zoomT <= ZMIN + 1e-6;
+      kick();
+    }
+    zIn.addEventListener('click', function(){ setZoom(zoomT * 1.25); });
+    zOut.addEventListener('click', function(){ setZoom(zoomT / 1.25); });
+    zVal.addEventListener('dblclick', function(){ setZoom(1); });
+    // la rueda sola sigue desplazando la página; con Ctrl o ⌘ acerca el atlas
+    cv.addEventListener('wheel', function(ev){
+      if (!ev.ctrlKey && !ev.metaKey) return;
+      ev.preventDefault();
+      setZoom(zoomT * Math.exp(-ev.deltaY * .0015));
+      hint.classList.add('gone');
+    }, { passive:false });
+
+    cv.addEventListener('pointerdown', function(ev){
+      drag = { x:ev.clientX, y:ev.clientY, yaw:yaw, pitch:pitch, moved:false, id:ev.pointerId };
+      hint.classList.add('gone');
+    });
+    cv.addEventListener('pointermove', function(ev){
+      if (drag){
+        var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+        if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4){
+          drag.moved = true; cv.classList.add('drag');
+          try { cv.setPointerCapture(drag.id); } catch(e){}
+        }
+        if (drag.moved){ yaw = drag.yaw + dx * .006; pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + dy * .006)); kick(); }
+        return;
+      }
+      var n = pick(ev);
+      if (n !== hov){ hov = n; cv.style.cursor = n ? 'pointer' : ''; kick(); }
+    });
+    function end(ev){
+      if (!drag) return;
+      var moved = drag.moved; drag = null; cv.classList.remove('drag');
+      if (!moved && ev.type === 'pointerup') select(pick(ev));
+      kick();
+    }
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('pointerleave', function(){ if (!drag && hov){ hov = null; cv.style.cursor = ''; draw(); kick(); } });
+    cv.addEventListener('dblclick', function(ev){
+      var n = pick(ev);
+      if (n && n.t === 'repo' && n.d.r) window.open(GH + n.d.r, '_blank', 'noopener');
+    });
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && sel) select(null); });
+
+    resize();
+    if ('ResizeObserver' in window) new ResizeObserver(function(){ resize(); draw(); }).observe(wrap);
+    else window.addEventListener('resize', function(){ resize(); draw(); });
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(e){ inView = e[0].isIntersecting; kick(); }, { threshold:0 }).observe(cv);
+    }
+    document.addEventListener('visibilitychange', kick);
+
+    return {
+      retheme: function(){ palette(); tip._n = undefined; renderLegend(); renderPanel(); draw(); kick(); },
+      relabel: function(){
+        document.getElementById('atModes').setAttribute('aria-label', lang() === 'en' ? 'Layout and zoom' : 'Disposición y zoom');
+        zIn.setAttribute('aria-label', lang() === 'en' ? 'Zoom in' : 'Acercar');
+        zOut.setAttribute('aria-label', lang() === 'en' ? 'Zoom out' : 'Alejar');
+        cv.setAttribute('aria-label', lang() === 'en'
+          ? 'Interactive 3D atlas of the GitHub projects, linked by the methods they share'
+          : 'Atlas 3D interactivo de los proyectos en GitHub, enlazados por los métodos que comparten');
+        tip._n = undefined; renderLegend(); renderPanel(); draw(); kick();
+      },
+      toggle: function(){ running = !running; kick(); return running; },
+      isRunning: function(){ return running; }
+    };
   })();
-
-  function resize(){
-    var r = cv.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width  = Math.max(1, Math.round(r.width*dpr));
-    cv.height = Math.max(1, Math.round(r.height*dpr));
-  }
-
-  function draw(){
-    var w = cv.width, h = cv.height;
-    if (!w || !h) return;
-    ctx.clearRect(0,0,w,h);
-    var cx = w/2, cy = h/2, scale = Math.min(w,h)*0.40;
-    var sa = Math.sin(ang), ca = Math.cos(ang);
-
-    var proj = [];
-    for (var i=0;i<pts.length;i++){
-      var p = pts[i];
-      var x = p.x*ca - p.z*sa, z = p.x*sa + p.z*ca;
-      var d = 2.6/(2.6 + z);
-      proj.push({ sx: cx + x*scale*d, sy: cy + p.y*scale*d, d: d, z: z, c: p.c });
-    }
-    proj.sort(function(a,b){ return b.z - a.z; });
-
-    for (var j=0;j<proj.length;j++){
-      var q = proj[j];
-      var o = Math.max(0.06, Math.min(0.92, (q.d - 0.62)*2.3));
-      var r2 = Math.max(0.7, q.d*2.0*dpr);
-      ctx.beginPath();
-      ctx.arc(q.sx, q.sy, r2, 0, Math.PI*2);
-      ctx.fillStyle = (q.c === 0 || q.c === 3)
-        ? 'rgba(233,154,189,' + o.toFixed(3) + ')'
-        : 'rgba(243,241,242,' + (o*0.72).toFixed(3) + ')';
-      ctx.fill();
-    }
-    ctx.strokeStyle = 'rgba(243,241,242,.07)';
-    ctx.lineWidth = dpr;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, scale*1.02, scale*0.34, 0, 0, Math.PI*2);
-    ctx.stroke();
-  }
-
-  function loop(){ if (!running){ raf = null; return; } ang += 0.0032; draw(); raf = requestAnimationFrame(loop); }
-  function start(){ if (running && raf === null) raf = requestAnimationFrame(loop); }
-  function stop(){ if (raf !== null){ cancelAnimationFrame(raf); raf = null; } }
+  var btn = document.getElementById('atlasBtn');
 
   function syncBtn(){
     var l = document.documentElement.lang;
-    btn.textContent = running ? (l === 'en' ? 'Pause' : 'Pausar') : (l === 'en' ? 'Play' : 'Reanudar');
+    btn.textContent = atlas.isRunning() ? (l === 'en' ? 'Pause' : 'Pausar') : (l === 'en' ? 'Play' : 'Reanudar');
   }
 
   setLang(saved);
   syncBtn();
+  atlas.relabel();
 
   for (var k=0;k<btns.length;k++){
-    btns[k].addEventListener('click', function(){ setLang(this.getAttribute('data-lang')); syncBtn(); });
+    btns[k].addEventListener('click', function(){ setLang(this.getAttribute('data-lang')); syncBtn(); atlas.relabel(); });
   }
 
   document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
@@ -622,22 +1337,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);display:flex;justify
     Array.prototype.forEach.call(document.querySelectorAll('.rv'), function(el){ el.classList.add('in'); });
   }
 
-  resize(); draw();
-  if ('ResizeObserver' in window){ new ResizeObserver(function(){ resize(); draw(); }).observe(cv); }
-  else { window.addEventListener('resize', function(){ resize(); draw(); }); }
-
-  document.getElementById('cloudMeta').textContent = N + ' · ' + K;
-  btn.addEventListener('click', function(){
-    running = !running;
-    if (running){ start(); } else { stop(); }
-    syncBtn();
-  });
-
-  if ('IntersectionObserver' in window){
-    new IntersectionObserver(function(e){ if (e[0].isIntersecting){ start(); } else { stop(); } }, {threshold:0}).observe(cv);
-  } else { start(); }
-
-  document.addEventListener('visibilitychange', function(){ if (document.hidden){ stop(); } else { start(); } });
+  btn.addEventListener('click', function(){ atlas.toggle(); syncBtn(); });
 })();
 </script>
 </body>
